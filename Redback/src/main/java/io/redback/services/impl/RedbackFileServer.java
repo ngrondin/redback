@@ -328,14 +328,9 @@ public class RedbackFileServer extends FileServer
 	
 	public void deleteFile(Session session, String fileUid) throws RedbackException {
 		try {
-			if(linkCollection != null) {
-				//DataMap key = new DataMap(linkCollection.getField("fileuid"), fileUid);
-				//dataClient.deleteData(linkCollection.getName(), key);
+			if(linkCollection != null) 
 				linkCollection.deleteData(new DataMap("fileuid", fileUid));
-			} 
-			//DataMap key = new DataMap(fileCollection.getField("fileuid"), fileUid);
-			//dataClient.deleteData(fileCollection.getName(), key);			
-			firebus.requestService(defaultFileStream, new Payload(new DataMap("action", "delete", "filename", fileUid)), 10000);
+			firebus.requestService(defaultFileStream, new Payload(new DataMap("action", "delete", "filename", fileUid, "ignoremissing", true)), 10000);
 			fileCollection.deleteData(new DataMap("fileuid", fileUid));
 		} catch(Exception e) {
 			throw new RedbackException("Error deleting file");
@@ -378,14 +373,6 @@ public class RedbackFileServer extends FileServer
 				} else {
 				    deleteFile(session, fileUid);
 					deleted++;
-					/*try {
-						firebus.requestService(defaultFileStream, new Payload(new DataMap("action", "delete", "filename", fileUid)), 10000);
-						fileCollection.deleteData(new DataMap("fileuid", fileUid));
-					} catch(Exception e) {
-						Logger.warning("rb.file.cleanup.error", new DataMap("fileuid", fileUid), e);
-						kept++;
-						failed++;
-					}*/
 				}
 			}
 		}
