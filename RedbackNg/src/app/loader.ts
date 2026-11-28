@@ -44,6 +44,7 @@ import { RbMapComponent } from "app/rb-map/rb-map.component";
 import { RbModalComponent } from "app/rb-modal/rb-modal.component";
 import { RbProcessactionsComponent } from "app/clickable/rb-processactions/rb-processactions.component";
 import { RbSearchComponent } from "app/rb-search/rb-search.component";
+import { RbGroupSearchComponent } from "app/rb-search/rb-groupsearch.component";
 import { RbSpacerComponent } from "app/rb-spacer/rb-spacer.component";
 import { RbTabSectionComponent } from "app/rb-tab-section/rb-tab-section.component";
 import { RbTabComponent } from "app/rb-tab/rb-tab.component";
@@ -104,6 +105,7 @@ export const componentRegistry: {[key:string]: any} = {
     "tree": RbTreeComponent,
     "button": RbActionButtonComponent,
     "search": RbSearchComponent,
+    "groupsearch": RbGroupSearchComponent,
     "actiongroup": RbActiongroupComponent,
     "addressinput": RbAddressInputComponent,
     "aggregateset": RbAggregatesetComponent,

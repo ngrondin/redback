@@ -42,6 +42,7 @@ import { RbPopupDatetimeComponent } from './popups/rb-popup-datetime/rb-popup-da
 import { RbDatetimeInputComponent } from './inputs/rb-datetime-input/rb-datetime-input.component';
 import { RbTextareaInputComponent } from './inputs/rb-textarea-input/rb-textarea-input.component';
 import { RbSearchComponent } from './rb-search/rb-search.component';
+import { RbGroupSearchComponent } from './rb-search/rb-groupsearch.component';
 import { RbMapComponent } from './rb-map/rb-map.component';
 import { RbDurationInputComponent } from './inputs/rb-duration-input/rb-duration-input.component';
 import { RbFilterBuilderComponent } from './rb-filter-builder/rb-filter-builder.component';
@@ -257,6 +258,7 @@ window.redback = window.redback || {};
         RbPopupDatetimeComponent,
         RbPopupAddressesComponent,
         RbSearchComponent,
+        RbGroupSearchComponent,
         RbMapComponent,
         RbMenuComponent,
         RbMenuGroupComponent,
