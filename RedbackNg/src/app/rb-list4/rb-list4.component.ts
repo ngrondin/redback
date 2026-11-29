@@ -80,6 +80,7 @@ export class RbList4Component extends RbDataObserverComponent {
   @Input('navigate') link?: string;
   @Input('clickscript') clickscript?: string;
   @Input('allowdrag') allowdrag: boolean = false;
+  @Input('enhancedrag') enhanceDragScript: string = "";
   @Input('showrefresh') showrefresh: boolean = true;
   @Input('emptytext') emptytext: string = "No records";
 
@@ -108,7 +109,7 @@ export class RbList4Component extends RbDataObserverComponent {
 
   dataObserverInit() {
     this.recalcPlanner = new RecalcPlanner(this.calcList.bind(this));
-    this.enhanceDragDataCallback = this.enhanceDragData.bind(this);
+    this.enhanceDragDataCallback = this.enhanceDragScript != null && this.enhanceDragScript != "" ? Function("object", "return (" + this.enhanceDragScript + ")") : this.enhanceDragData.bind(this);
     this.main = new ListFieldConfig(this.getUserParam("mainattribute"), this.getUserParam("mainexpression"), this.getUserParam("maincolor"), this.getUserParam("mainformat"));
     this.sub = new ListFieldConfig(this.getUserParam("subattribute"), this.getUserParam("subexpression"), this.getUserParam("subcolor"), this.getUserParam("subformat"));
     this.meta1 = new ListFieldConfig(this.getUserParam("meta1attribute"), this.getUserParam("meta1expression"), this.getUserParam("meta1color"), this.getUserParam("meta1format"));
@@ -143,7 +144,7 @@ export class RbList4Component extends RbDataObserverComponent {
   }
 
   isSelected(object: RbObject) : boolean {
-    return this.dataset?.isObjectSelected(object) || false;
+    return this.targetDataset?.isObjectSelected(object) || false;
   }
 
   public redraw() {
@@ -194,11 +195,11 @@ export class RbList4Component extends RbDataObserverComponent {
   }
 
   showCount() : boolean {
-    return this.showrefresh && this.dataset != null && this.dataset.totalCount > 10;
+    return this.showrefresh && this.targetDataset != null && this.targetDataset.totalCount > 10;
   }
 
   getCountText() : string | null {
-    return this.dataset != null ? this.dataset.totalCount.toString() : null;
+    return this.targetDataset != null ? this.targetDataset.totalCount.toString() : null;
   }
 
   showRefresh() : boolean {
@@ -207,14 +208,14 @@ export class RbList4Component extends RbDataObserverComponent {
 
   itemClicked(object: RbObject, event: any) {
     if(event.ctrlKey == true || event.metaKey == true) {
-      this.dataset?.addOneToSelection(object);
+      this.targetDataset?.addOneToSelection(object);
     } else if(event.shiftKey == true) {
-      this.dataset?.addRangeToSelection(object);
+      this.targetDataset?.addRangeToSelection(object);
     } else {
-      let alreadySelected = this.dataset?.isObjectSelected(object);
-      if(!alreadySelected) this.dataset?.select(object);
+      let alreadySelected = this.targetDataset?.isObjectSelected(object);
+      if(!alreadySelected) this.targetDataset?.select(object);
       if(this.click != null) {
-        let event = {alreadyselected: alreadySelected, object: object, dataset: this.dataset};
+        let event = {alreadyselected: alreadySelected, object: object, dataset: this.targetDataset};
         this.click(event);
       }
       if(this.modal != null) {
@@ -231,21 +232,21 @@ export class RbList4Component extends RbDataObserverComponent {
   }
 
   public enhanceDragData(object: RbObject) : any {
-    if(object != null && this.dataset != null) {
-      return [object].concat(this.dataset.selectedObjects.filter(o => o.uid != object.uid));
+    if(object != null && this.targetDataset != null) {
+      return [object].concat(this.targetDataset.selectedObjects.filter(o => o.uid != object.uid));
     } else {
       return null
     }
   }
 
   refresh() {
-    this.dataset?.refreshData(true);
+    this.targetDataset?.refreshData(true);
   }
 
   onScroll(event: any) {
     if(event.currentTarget.scrollTop > (event.currentTarget.scrollHeight - (1.5*event.currentTarget.clientHeight)) && this.reachedBottom == false) {
       this.reachedBottom = true;
-      this.dataset?.fetchNextPage();
+      this.targetDataset?.fetchNextPage();
       setTimeout(() => {this.reachedBottom = false}, 1000);
     }
   }

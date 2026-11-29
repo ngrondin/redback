@@ -18,6 +18,9 @@ import { PopupService } from 'app/services/popup.service';
 })
 export class RbGroupSearchComponent extends RbFieldInputComponent {
   public searchTimer: any = null;
+  public modes: any = null;
+  public mode = {filterconfig:null};
+  public showsearchfield = true;
 
   constructor(
     public injector: Injector,
@@ -56,7 +59,11 @@ export class RbGroupSearchComponent extends RbFieldInputComponent {
   }
 
   search(val: string) {
-    let fetched = this.mode.searchtarget.filterSort(this.mode.highlight ? {highlight: {search: val, filter: this.mode.filterValue}} : {search: val});
+    let fetched = false;
+    for(var key in this.datasetgroup.datasets) {
+      let dsFetched = this.datasetgroup.datasets[key].filterSort({search: val});
+      fetched = fetched || dsFetched;
+    }
     if(!fetched) {
       this.searchAfterDelay(val);
     }

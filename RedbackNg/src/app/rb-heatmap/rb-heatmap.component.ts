@@ -19,8 +19,8 @@ import { HeatmapAxisConfig, HeatmapEntry, HeatmapHeader, HeatmapSeriesConfig } f
 export class RbHeatmapComponent extends RbDataCalcComponent<HeatmapSeriesConfig> {
   @Input('rows') rows: any;
   @Input('columns') columns: any;
-  @Input('cellwidth') cellWidth: number = 60;
-  @Input('cellheight') cellHeight: number = 28;
+  @Input('cellwidth') cellWidth: number = 5;
+  //@Input('cellheight') cellHeight: number = 28;
   @Input('rowheaderwidth') rowHeaderWidth: number = 220;
   @Input('emptymessage') emptymessage: string = "Nothing to show";
 
@@ -31,7 +31,9 @@ export class RbHeatmapComponent extends RbDataCalcComponent<HeatmapSeriesConfig>
   colHeaders: HeatmapHeader[] = [];
   cells: HeatmapEntry[][][] = [];
   colWidths: {[key: string]: number} = {};
-
+  cellHeight = Math.min(0.02505 * window.innerWidth, 48);
+  cellWidthPX = 0;
+  
   constructor() {
     super();
   }
@@ -39,6 +41,7 @@ export class RbHeatmapComponent extends RbDataCalcComponent<HeatmapSeriesConfig>
   dataCalcInit() {
     this.rowsConfig = this.rows != null ? new HeatmapAxisConfig(this.rows) : null;
     this.columnsConfig = this.columns != null ? new HeatmapAxisConfig(this.columns) : null;
+    this.cellWidthPX = 17 * this.cellWidth;
   }
 
   dataCalcDestroy() {
@@ -64,9 +67,9 @@ export class RbHeatmapComponent extends RbDataCalcComponent<HeatmapSeriesConfig>
         let c = colIndex[object.get(cfg.colAttribute)];
         if(r != null && c != null) {
           let label = cfg.label?.getValue(object);
-          let color = cfg.color?.getColor(object) ?? "#d0d0d0";
+          let color = cfg.color?.getColor(object);
           let tip = cfg.tip?.getValue(object);
-          this.cells[r][c].push(new HeatmapEntry(label != null ? "" + label : "", color, tip != null ? "" + tip : null, object, cfg));
+          this.cells[r][c].push(new HeatmapEntry(label, color, tip, object, cfg));
         }
       }
     }
@@ -95,7 +98,7 @@ export class RbHeatmapComponent extends RbDataCalcComponent<HeatmapSeriesConfig>
   }
 
   colWidth(header: HeatmapHeader): number {
-    return this.colWidths[header.key] ?? this.cellWidth;
+    return this.colWidths[header.key] ?? this.cellWidthPX;
   }
 
   mousedownColumnDrag(event: any, header: HeatmapHeader) {

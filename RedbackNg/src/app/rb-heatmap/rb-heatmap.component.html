@@ -37,7 +37,10 @@
                 [class.rb-heatmap-header-selected]="isHeaderSelected(row, rowsConfig)"
                 [style.width.px]="rowHeaderWidth"
                 [title]="row.label">
-                {{row.label}}
+                <span
+                  class="rb-heatmap-rowheader-label">
+                    {{row.label}}                      
+                  </span>
             </div>
             <div
                 *ngFor="let col of colHeaders; let c = index"
