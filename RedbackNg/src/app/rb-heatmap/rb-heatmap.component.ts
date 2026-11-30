@@ -8,7 +8,8 @@ import { HeatmapAxisConfig, HeatmapEntry, HeatmapHeader, HeatmapSeriesConfig } f
  * and each series object is drawn in the box of its row and its column, with its own label and color.
  * Clicking a box selects its series object, its row object and its column object, then runs the
  * series clickscript if there is one. Nothing is draggable.
- * The body scrolls both ways; the column headers stay on top and the row headers stay on the left.
+ * The boxes scroll both ways inside an rb-scroll; the column headers and the row headers sit in their own
+ * panes and follow the scroll (like the gantt), so no box ever shows under a header.
  * Dragging the right edge of a column header (or of the corner, for the row headers) changes that width.
  */
 @Component({
@@ -33,6 +34,8 @@ export class RbHeatmapComponent extends RbDataCalcComponent<HeatmapSeriesConfig>
   colWidths: {[key: string]: number} = {};
   cellHeight = Math.min(0.02505 * window.innerWidth, 48);
   cellWidthPX = 0;
+  scrollLeft = 0;
+  scrollTop = 0;
   
   constructor() {
     super();
@@ -93,8 +96,13 @@ export class RbHeatmapComponent extends RbDataCalcComponent<HeatmapSeriesConfig>
     return this.rowHeaders.length == 0 || this.colHeaders.length == 0;
   }
 
-  get bodyWidth(): number {
-    return this.colHeaders.reduce((sum, h) => sum + this.colWidth(h), this.rowHeaderWidth);
+  get gridWidth(): number {
+    return this.colHeaders.reduce((sum, h) => sum + this.colWidth(h), 0);
+  }
+
+  onScroll(event: any) {
+    this.scrollLeft = event.target.scrollLeft;
+    this.scrollTop = event.target.scrollTop;
   }
 
   colWidth(header: HeatmapHeader): number {

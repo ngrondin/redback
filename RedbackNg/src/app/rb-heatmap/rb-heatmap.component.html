@@ -1,20 +1,21 @@
 <div
-    class="rb-heatmap-scroll">
+    *ngIf="!isEmpty"
+    class="rb-heatmap-header"
+    [style.height.px]="cellHeight">
     <div
-        *ngIf="!isEmpty"
-        class="rb-heatmap-body"
-        [style.width.px]="bodyWidth">
+        class="rb-heatmap-corner"
+        [style.width.px]="rowHeaderWidth">
         <div
-            class="rb-heatmap-headrow"
-            [style.height.px]="cellHeight">
-            <div
-                class="rb-heatmap-corner"
-                [style.width.px]="rowHeaderWidth">
-                <div
-                    class="rb-heatmap-drag"
-                    (mousedown)="mousedownRowHeaderDrag($event)">
-                </div>
-            </div>
+            class="rb-heatmap-drag"
+            (mousedown)="mousedownRowHeaderDrag($event)">
+        </div>
+    </div>
+    <div
+        class="rb-heatmap-colheadscontainer">
+        <div
+            class="rb-heatmap-colheads"
+            [style.width.px]="gridWidth"
+            [style.left.px]="-scrollLeft">
             <div
                 *ngFor="let col of colHeaders"
                 class="rb-heatmap-colheader"
@@ -28,40 +29,58 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
+<div
+    *ngIf="!isEmpty"
+    class="rb-heatmap-body">
+    <div
+        class="rb-heatmap-rowheads"
+        [style.width.px]="rowHeaderWidth">
         <div
-            *ngFor="let row of rowHeaders; let r = index"
-            class="rb-heatmap-row"
-            [style.height.px]="cellHeight">
+            class="rb-heatmap-rowheadscontainer"
+            [style.top.px]="-scrollTop">
             <div
+                *ngFor="let row of rowHeaders"
                 class="rb-heatmap-rowheader"
                 [class.rb-heatmap-header-selected]="isHeaderSelected(row, rowsConfig)"
-                [style.width.px]="rowHeaderWidth"
+                [style.height.px]="cellHeight"
                 [title]="row.label">
-                <span
-                  class="rb-heatmap-rowheader-label">
-                    {{row.label}}                      
-                  </span>
-            </div>
-            <div
-                *ngFor="let col of colHeaders; let c = index"
-                class="rb-heatmap-cell"
-                [style.width.px]="colWidth(col)">
-                <div
-                    *ngFor="let entry of cells[r][c]"
-                    class="rb-heatmap-entry"
-                    [class.rb-heatmap-entry-selected]="isSelected(entry)"
-                    [style.background-color]="entry.color"
-                    [style.color]="entry.textColor"
-                    [title]="entry.tip ?? entry.label"
-                    (click)="clickEntry(entry, r, c)">
-                    {{entry.label}}
-                </div>
+                <span class="rb-heatmap-rowheader-label">{{row.label}}</span>
             </div>
         </div>
     </div>
-    <div
-        *ngIf="isEmpty"
-        class="rb-heatmap-empty">
-        {{emptymessage}}
-    </div>
+    <rb-scroll
+        class="rb-heatmap-scroll"
+        (rbscroll)="onScroll($event)">
+        <div
+            class="rb-heatmap-grid"
+            [style.width.px]="gridWidth">
+            <div
+                *ngFor="let row of rowHeaders; let r = index"
+                class="rb-heatmap-row"
+                [style.height.px]="cellHeight">
+                <div
+                    *ngFor="let col of colHeaders; let c = index"
+                    class="rb-heatmap-cell"
+                    [style.width.px]="colWidth(col)">
+                    <div
+                        *ngFor="let entry of cells[r][c]"
+                        class="rb-heatmap-entry"
+                        [class.rb-heatmap-entry-selected]="isSelected(entry)"
+                        [style.background-color]="entry.color"
+                        [style.color]="entry.textColor"
+                        [title]="entry.tip ?? entry.label"
+                        (click)="clickEntry(entry, r, c)">
+                        {{entry.label}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </rb-scroll>
+</div>
+<div
+    *ngIf="isEmpty"
+    class="rb-heatmap-empty">
+    {{emptymessage}}
 </div>

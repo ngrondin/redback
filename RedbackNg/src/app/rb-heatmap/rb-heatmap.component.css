@@ -5,28 +5,61 @@
     overflow: hidden;
 }
 
-.rb-heatmap-scroll {
-    flex: 1 1 auto;
-    overflow: auto;
-    position: relative;
+.rb-heatmap-header,
+.rb-heatmap-body,
+.rb-heatmap-row {
+    display: flex;
+    flex-direction: row;
+}
+
+.rb-heatmap-header {
+    flex: 0 0 auto;
 }
 
 .rb-heatmap-body {
+    flex: 1 1 auto;
+    overflow: hidden;
+}
+
+.rb-heatmap-row {
+    flex: 0 0 auto;
+}
+
+.rb-heatmap-colheadscontainer {
+    flex: 1 1 auto;
+    position: relative;
+    overflow: hidden;
+}
+
+.rb-heatmap-colheads {
+    position: absolute;
+    top: 0px;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+}
+
+.rb-heatmap-rowheads {
+    flex: 0 0 auto;
+    position: relative;
+    overflow: hidden;
+}
+
+.rb-heatmap-rowheadscontainer {
+    position: absolute;
+    left: 0px;
+    width: 100%;
     display: flex;
     flex-direction: column;
 }
 
-.rb-heatmap-headrow,
-.rb-heatmap-row {
-    display: flex;
-    flex-direction: row;
-    flex: 0 0 auto;
+.rb-heatmap-scroll {
+    flex: 1 1 auto;
 }
 
-.rb-heatmap-headrow {
-    position: sticky;
-    top: 0px;
-    z-index: 2;
+.rb-heatmap-grid {
+    display: flex;
+    flex-direction: column;
 }
 
 .rb-heatmap-corner,
@@ -37,19 +70,18 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    overflow: hidden;
     border-right: 1px solid #ddd;
     border-bottom: 1px solid #ddd;
 }
 
 .rb-heatmap-corner {
-    position: sticky;
-    left: 0px;
-    z-index: 3;
+    position: relative;
+    height: 100%;
 }
 
 .rb-heatmap-colheader {
     position: relative;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -73,9 +105,6 @@
 }
 
 .rb-heatmap-rowheader {
-    position: sticky;
-    left: 0px;
-    z-index: 1;
     display: flex;
     align-items: center;
     padding: 0px var(--v8px);

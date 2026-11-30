@@ -967,14 +967,13 @@ Funnel visualization grouped into phases.
 
 #### `heatmap` — `RbHeatmapComponent`
 
-A matrix of boxes: the rows come from one dataset, the columns from another, and each series object is drawn in the box of its row and its column. Needs a `datasetgroup`. Clicking a box selects the series object, its row object and its column object, then runs the series `clickscript`. Nothing is draggable. Stretches to the space it has (`flex: 1 1 auto`); the body scrolls both ways and the column and row headers follow. The user can drag the right edge of a column header, or of the top left corner for the row headers, to change that width (kept while the screen is open).
+A matrix of boxes: the rows come from one dataset, the columns from another, and each series object is drawn in the box of its row and its column. Needs a `datasetgroup`. Clicking a box selects the series object, its row object and its column object, then runs the series `clickscript`. Nothing is draggable. Stretches to the space it has (`flex: 1 1 auto`); the boxes scroll both ways in an `rb-scroll` (same scroll bars as the gantt) and the column and row headers sit in their own panes that follow the scroll, so headers need no background colour. The user can drag the right edge of a column header, or of the top left corner for the row headers, to change that width (kept while the screen is open).
 
 | Input | Type | Default | Description |
 |---|---|---|---|
 | `rows` | `{ dataset, keyattribute, label {value\|attribute\|expression} \| labelattribute \| labelexpression }` | — | One row per object, in the dataset order. `keyattribute` (default `uid`) is what a series `rowattribute` points to. |
 | `columns` | same as `rows` | — | One column per object, in the dataset order. |
-| `cellwidth` | number | `60` | Box width in px, until the user drags a column wider or narrower. |
-| `cellheight` | number | `28` | Box height in px. |
+| `cellwidth` | number | `5` | Box width in units of 17px, until the user drags a column wider or narrower. Box height follows the window width (at most 48px). |
 | `rowheaderwidth` | number | `220` | Row header width in px. |
 | `emptymessage` | string | `"Nothing to show"` | Shown when there are no rows or no columns. |
 
