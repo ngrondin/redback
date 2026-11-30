@@ -2,7 +2,7 @@ import { OnInit, Input, ViewChild, HostListener, Component, ViewContainerRef } f
 import { MatDialog } from "@angular/material/dialog";
 import { MatSidenav } from "@angular/material/sidenav";
 import { DomSanitizer } from "@angular/platform-browser";
-import { AppInjector } from "app/app.module";
+import { AppInjector } from "app/injector";
 import { RbAboutComponent } from "app/rb-about/rb-about.component";
 
 import { RbUsermenuComponent } from "app/rb-usermenu/rb-usermenu.component";

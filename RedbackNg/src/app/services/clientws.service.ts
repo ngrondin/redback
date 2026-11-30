@@ -122,6 +122,8 @@ export class ClientWSService {
   public connected: boolean = false;
   public versions: any = {};
   public heartbeatFreq: number = 0;
+  public lastReceive: number = 0;
+  public livenessTimeout: number = 60000;
 
   constructor(
     private securityService: SecurityService,
@@ -173,11 +175,13 @@ export class ClientWSService {
 
   opened() {
     this.heartbeatFreq = 500;
+    this.lastReceive = (new Date()).getTime();
     this.heartbeat();
   }
 
   async receive(event: any) {
     try {
+      this.lastReceive = (new Date()).getTime();
       if(this.connected == false) {
         this.connected = true;
         this.logService.info("WS Connection Open");
@@ -268,6 +272,7 @@ export class ClientWSService {
   }
 
   closed(event: any) {
+    if(this.websocket == null && this.connected == false) return;
     if(this.connected) {
       this.heartbeatFreq = 0;
       this.connected = false;
@@ -289,15 +294,32 @@ export class ClientWSService {
 
   send(data: any) {
     if(this.websocket != null) {
-      this.websocket.send(JSON.stringify(data));
-      this.publishStats()
+      try {
+        this.websocket.send(JSON.stringify(data));
+        this.publishStats()
+      } catch(error) {
+        this.logService.error("WS send error: " + error);
+        this.closed(null);
+      }
     }
   }
 
   heartbeat() {
     if(this.heartbeatFreq > 0) {
-      this.send({type:"heartbeat"});
-      this.sendUnsentSubscriptionRequests();
+      if(this.connected && this.lastReceive > 0 && (new Date()).getTime() - this.lastReceive > this.livenessTimeout) {
+        this.logService.info("WSS No server activity, forcing reconnect");
+        this.lastReceive = 0;
+        if(this.websocket != null) {
+          try {
+            this.websocket.close();
+          } catch(error) {
+            this.logService.error("WS close error: " + error);
+          }
+        }
+      } else {
+        this.send({type:"heartbeat"});
+        this.sendUnsentSubscriptionRequests();
+      }
       setTimeout(() => {
         this.heartbeat();
       }, this.heartbeatFreq);

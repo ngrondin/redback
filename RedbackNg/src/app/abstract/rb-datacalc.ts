@@ -4,7 +4,7 @@ import { RbObject } from "app/datamodel";
 import { RbDataObserverComponent } from "./rb-dataobserver";
 import { RbDatasetComponent } from "app/rb-dataset/rb-dataset.component";
 import { LogService } from "app/services/log.service";
-import { AppInjector } from "app/app.module";
+import { AppInjector } from "app/injector";
 import { RecalcPlanner } from "app/helpers";
 
 export class SeriesConfig {

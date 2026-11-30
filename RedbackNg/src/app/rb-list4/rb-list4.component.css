@@ -215,6 +215,14 @@ rb-scroll ::ng-deep .rb-scroll-content {
     height: fit-content;
 }
 
+.rb-list-floating-redraw {
+    left: var(--v36px);
+    bottom: 0px;
+    cursor: pointer;
+    width: fit-content;
+    height: fit-content;
+}
+
 .rb-list-floating-refresh-icon {
     font-size: 1.8rem;
     font-weight: 900;

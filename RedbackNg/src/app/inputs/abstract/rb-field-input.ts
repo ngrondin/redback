@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { HostBinding } from '@angular/core';
 import { Input } from '@angular/core';
-import { AppInjector } from 'app/app.module';
+import { AppInjector } from 'app/injector';
 import { RbObject } from 'app/datamodel';
 import { DialogService } from 'app/services/dialog.service';
 import { RbInputComponent } from './rb-input';

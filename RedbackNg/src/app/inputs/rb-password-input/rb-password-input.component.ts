@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { AppInjector } from 'app/app.module';
+import { AppInjector } from 'app/injector';
 import { ApiService } from 'app/services/api.service';
 import { RbFieldInputComponent } from '../abstract/rb-field-input';
 

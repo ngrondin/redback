@@ -2,7 +2,7 @@ import { Component } from "@angular/core";
 import { EventEmitter, HostBinding, HostListener, Input, Output } from "@angular/core";
 import { RbComponent } from "app/abstract/rb-component";
 import { RbDataObserverComponent } from "app/abstract/rb-dataobserver";
-import { AppInjector } from "app/app.module";
+import { AppInjector } from "app/injector";
 import { NavigateEvent, RbAggregate, RbObject } from "app/datamodel";
 import { ValueComparator, Converter, Formatter, VirtualSelector } from "app/helpers";
 import { RbAggregatesetComponent } from "app/rb-aggregateset/rb-aggregateset.component";

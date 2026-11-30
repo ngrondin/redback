@@ -4,7 +4,7 @@ import { RbPopupComponent } from 'app/popups/rb-popup/rb-popup.component';
 import { RbFieldInputComponent } from '../abstract/rb-field-input';
 import { PopupService } from 'app/services/popup.service';
 import { FilterService } from 'app/services/filter.service';
-import { AppInjector } from 'app/app.module';
+import { AppInjector } from 'app/injector';
 import { RbObject } from 'app/datamodel';
 
 

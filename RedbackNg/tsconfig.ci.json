@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "compilerOptions": {
+    "outDir": "./out-tsc/spec"
+  },
+  "files": [
+    "src/test.ts",
+    "src/polyfills.ts"
+  ],
+  "include": [
+    "src/app/services/data.service.spec.ts",
+    "src/app/services/deferred-fetch.service.spec.ts",
+    "src/app/services/related-loading.spec.ts",
+    "src/**/*.d.ts"
+  ]
+}

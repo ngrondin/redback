@@ -1,10 +1,11 @@
 import { DataService } from './services/data.service';
+import { DeferredFetchService } from './services/deferred-fetch.service';
 import { RbDatasetComponent } from './rb-dataset/rb-dataset.component';
 import { ValueComparator } from './helpers';
 import { NotificationService } from './services/notification.service';
 import { FileService } from './services/file.service';
 import { LogService } from './services/log.service';
-import { AppInjector } from './app.module';
+import { AppInjector } from './injector';
 import { RbSetComponent } from './abstract/rb-set';
 import { RbComponent } from './abstract/rb-component';
 
@@ -27,15 +28,18 @@ export class RbObject {
     related: any = {};
     validation: any = {};
     loadingRelated: any = [];
+    pendingRelated: string[] = [];
     updatedAttributes: any = [];
     deleted: boolean = false;
     dataService: DataService;
+    deferredFetch: DeferredFetchService;
     logService: LogService;
     lastUpdated?: number;
     datasets: RbDatasetComponent[] = [];
     
     constructor(json: any) {
         this.dataService = AppInjector.get(DataService);
+        this.deferredFetch = AppInjector.get(DeferredFetchService);
         this.logService = AppInjector.get(LogService);
         this.uid = json.uid;
         this.objectname = json.objectname;
@@ -99,46 +103,106 @@ export class RbObject {
                     let dataValue = this.data[attribute];
                     let isArray = Array.isArray(dataValue);
                     let isMap = !isArray && typeof dataValue === 'object';
-                    if(isArray) this.related[attribute] = [];
-                    else if(isMap) this.related[attribute] = {};
                     let values = isArray ? dataValue : isMap ? dataValue : [dataValue];
                     for(var [key, value] of Object.entries(values)) {
-                        let relatedObject = null, uid = null, filter = null;
+                        if(value == null) continue;
+                        let relatedObject: RbObject | null = null;
+                        let uid: string | null = null;
+                        let filter: any = null;
                         if(relatedRule.link == 'uid') {
-                            uid = value;
+                            uid = value as string;
                             relatedObject = this.dataService.get(relatedRule.object, uid);
                         } else {
-                            filter = {...relatedRule.listfilter};
+                            filter = {...(relatedRule.listfilter != null ? relatedRule.listfilter : {})};
                             filter[relatedRule.link] = value;
-                            var relatedObjectOptions = this.dataService.list(relatedRule.object, filter);
-                            var selectedPoints = 0;
-                            for(var option of relatedObjectOptions) {
-                                var point = option.domain == this.domain ? 3 : option.domain == 'root' ? 1 : 2;
-                                if(point > selectedPoints) {
-                                    selectedPoints = point;
-                                    relatedObject = option;
-                                }
-                            }
+                            relatedObject = this.pickRelated(relatedRule, filter);
                         }
                         if(relatedObject != null) {
-                            if(isArray) this.related[attribute].push(relatedObject);
-                            else if(isMap) this.related[attribute][key] = relatedObject;
-                            else this.related[attribute] = relatedObject;
+                            let cachedKey = attribute + '\u0000' + (isMap ? key : '') + '\u0000' + JSON.stringify(value);
+                            let cachedIndex = this.pendingRelated.indexOf(cachedKey);
+                            if(cachedIndex > -1) this.pendingRelated.splice(cachedIndex, 1);
+                            this.linkRelated(attribute, key, relatedObject, isArray, isMap);
                         } else {
-                            let callback = (object: RbObject) => {
-                                this.loadingRelated = this.loadingRelated.filter((a: any) => a != attribute);
-                                if(isArray) this.related[attribute].push(object);
-                                else if(isMap) this.related[attribute][key] = object;
-                                else this.related[attribute] = object;
-                                this._adviseSetsOfChange();
-                            };
-                            if(uid != null) this.dataService.enqueueDeferredFetch(relatedRule.object, uid, callback);
-                            else this.dataService.enqueueDeferredFetchList(relatedRule.object, filter, callback);
-                            this.loadingRelated.push(attribute);
+                            let dedupKey = attribute + '\u0000' + (isMap ? key : '') + '\u0000' + JSON.stringify(value);
+                            if(this.pendingRelated.indexOf(dedupKey) == -1) {
+                                this.pendingRelated.push(dedupKey);
+                                const _value = value;
+                                let callback = (object: RbObject | null, confirmedMissing: boolean) : boolean => {
+                                    //this.logService.info("Doing callback for object " + this.objectname + "." + this.uid + " attribute " + attribute);
+                                    let dropKey = () => { this.pendingRelated = this.pendingRelated.filter((k: string) => k != dedupKey); };
+                                    if(this.deleted) return true;
+                                    if(confirmedMissing || object == null) {
+                                        dropKey();
+                                        this._finishRelatedLoading(attribute);
+                                        return true;
+                                    }
+                                    let current = this.data[attribute];
+                                    let stillWanted = isMap ? (current != null && current[key] == _value) : (Array.isArray(current) ? current.indexOf(_value) > -1 : current == _value);
+                                    if(!stillWanted) {
+                                        dropKey();
+                                        this._finishRelatedLoading(attribute);
+                                        return true;
+                                    }
+                                    let target: RbObject | null = object;
+                                    if(relatedRule.link == 'uid') {
+                                        let cached = this.dataService.get(relatedRule.object, object.uid);
+                                        if(cached == null) return false;
+                                        target = cached;
+                                    } else {
+                                        target = this.pickRelated(relatedRule, filter);
+                                        if(target == null) return false;
+                                    }
+                                    dropKey();
+                                    //this.logService.info("Linking related for object " + this.objectname + "." + this.uid + "." + attribute + " to " + target.objectname + "." + target.uid);
+                                    this.linkRelated(attribute, key, target, isArray, isMap);
+                                    return true;
+                                };
+                                if(uid != null) this.deferredFetch.enqueue(relatedRule.object, uid, callback);
+                                else this.deferredFetch.enqueueList(relatedRule.object, filter, callback);
+                            }
+                            if(this.loadingRelated.indexOf(attribute) == -1) this.loadingRelated.push(attribute);
                         }
                     }
                 }
-            } 
+            }
+        }
+    }
+
+    pickRelated(relatedRule: any, filter: any) : RbObject | null {
+        let options = this.dataService.list(relatedRule.object, filter);
+        let best: RbObject | null = null;
+        let bestPoints = 0;
+        for(let option of options) {
+            let points = option.domain == this.domain ? 3 : option.domain == 'root' ? 1 : 2;
+            if(points > bestPoints) {
+                bestPoints = points;
+                best = option;
+            }
+        }
+        return best;
+    }
+
+    linkRelated(attribute: string, key: string, relatedObject: RbObject, isArray: boolean, isMap: boolean) {
+        if(isArray) {
+            if(this.related[attribute] == null) this.related[attribute] = [];
+            if(this.related[attribute].indexOf(relatedObject) == -1) this.related[attribute].push(relatedObject);
+        } else if(isMap) {
+            if(this.related[attribute] == null) this.related[attribute] = {};
+            this.related[attribute][key] = relatedObject;
+        } else {
+            this.related[attribute] = relatedObject;
+        }
+        this._finishRelatedLoading(attribute);
+    }
+
+    _finishRelatedLoading(attribute: string) {
+        let stillPending = this.pendingRelated.some((k: string) => k.indexOf(attribute + '\u0000') == 0);
+        if(!stillPending) {
+            let index = this.loadingRelated.indexOf(attribute);
+            if(index > -1) {
+                this.loadingRelated.splice(index, 1);
+                this._adviseSetsOfChange();
+            }
         }
     }
 
@@ -155,12 +219,12 @@ export class RbObject {
                 ret = this.data[attr];
             } else {
                 let base = attr.substring(0, attr.indexOf('.'));
-                if(this.related[base] != null) {
+                if(this.related[base] != null && !Array.isArray(this.related[base])) {
                     let rest = attr.substring(attr.indexOf('.') + 1);
                     ret = this.related[base].get(rest);
                 } else if(this.loadingRelated.includes(base)) {
                     ret = RELATED_LOADING;
-                } else if(typeof this.data[base] == 'object') {
+                } else if(this.data[base] != null && typeof this.data[base] == 'object') {
                     let parts = attr.split(".");
                     let cur = this.data[base];
                     for(let i = 1; i < parts.length && cur != null; i++) {
@@ -181,7 +245,7 @@ export class RbObject {
                 ret = this.related[attr];
             } else {
                 let firstRelated = this.related[attr.substring(0, attr.indexOf("."))];
-                if(firstRelated != null) {
+                if(firstRelated != null && !Array.isArray(firstRelated)) {
                     ret = firstRelated.getRelated(attr.substring(attr.indexOf(".") + 1));
                 }
             }
@@ -264,7 +328,7 @@ export class RbObject {
             "related":{}
         };
         for(let a of Object.keys(this.related)) {
-            o.related[a] = this.related[a].simplify();
+            o.related[a] = this.related[a] != null ? this.related[a].simplify() : null;
         }
         return o;
     }

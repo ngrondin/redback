@@ -1,7 +1,7 @@
 import { ComponentRef, Component, ViewContainerRef } from "@angular/core";
 import { RbActivatorComponent } from "app/abstract/rb-activator";
 import { RbSetComponent } from "app/abstract/rb-set";
-import { AppInjector } from "app/app.module";
+import { AppInjector } from "app/injector";
 import { LogService } from "app/services/log.service";
 import { RbDynamicGraphComponent } from "app/graphs/rb-dynamicgraph/rb-dynamicgraph.component";
 import { RbNumberTilesComponent } from "app/graphs/rb-number-tiles/rb-number-tiles.component";
