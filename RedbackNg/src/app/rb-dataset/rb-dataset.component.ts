@@ -391,21 +391,21 @@ export class RbDatasetComponent extends RbSetComponent /*implements RbSearchTarg
     }
   }
 
-  public select(object: RbObject) {
+  public select(object: RbObject, source?: any) {
     this._selectedObjects = [object];
-    this.publishEvent('select', object);
+    this.publishEvent('select', object, source);
   }
 
-  public addOneToSelection(object: RbObject) {
+  public addOneToSelection(object: RbObject, source?: any) {
     if(this._selectedObjects.length == 0) {
       this.select(object);
     } else {
       this._selectedObjects.push(object);
-      this.publishEvent('select', object);
+      this.publishEvent('select', object, source);
     }
   }
 
-  public addRangeToSelection(object: RbObject) {
+  public addRangeToSelection(object: RbObject, source?: any) {
     if(this._selectedObjects.length == 0) {
       this.select(object);
     } else {
@@ -414,7 +414,7 @@ export class RbDatasetComponent extends RbSetComponent /*implements RbSearchTarg
       let start = Math.min(i1, i2);
       let end = Math.max(i1, i2);
       this._selectedObjects = this._list.slice(start, end + 1);
-      this.publishEvent('select', object);
+      this.publishEvent('select', object, source);
     }
   }
 
@@ -520,12 +520,13 @@ export class RbDatasetComponent extends RbSetComponent /*implements RbSearchTarg
     }
   }
 
-  private publishEvent(event: string, object?: RbObject) {
+  private publishEvent(event: string, object?: RbObject, source?: any) {
     if (this.muteevents.indexOf(event) == -1) {
       let evt = {
         event: event,
         dataset: this,
-        object: object
+        object: object,
+        source: source
       }
       this.observers.forEach((observer) => {
         observer.next(evt);

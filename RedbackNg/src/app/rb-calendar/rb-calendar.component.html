@@ -1,6 +1,12 @@
 <div
     class="rb-cal-toolbar">
-
+    <div
+        class="rb-cal-custom-toolbar">
+        <div
+            #customtoolbar>
+        </div>
+    </div>
+    <rb-spacer></rb-spacer>    
     <rb-choice-input
         *ngIf="layerOptions != null"
         [choicelist]="layerOptions"
@@ -10,7 +16,6 @@
         [size]="10"
         [(value)]="activeDatasets">
     </rb-choice-input>
-    <rb-spacer></rb-spacer>
     <rb-iconbutton
         [icon]="'arrow_back_ios_new'"
         (click)="previous()">

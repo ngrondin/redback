@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, ViewContainerRef, ViewChild, Input } from '@angular/core';
 import { RbDataObserverComponent } from 'app/abstract/rb-dataobserver';
 import { NavigateEvent, RbObject, RELATED_LOADING } from 'app/datamodel';
 import { ColorConfig, Evaluator, Formatter, RecalcPlanner, VAEConfig } from 'app/helpers';
@@ -6,6 +6,8 @@ import { ApiService } from 'app/services/api.service';
 import { ModalService } from 'app/services/modal.service';
 import { NavigateService } from 'app/services/navigate.service';
 import { UserprefService } from 'app/services/userpref.service';
+import { RbScrollComponent } from 'app/rb-scroll/rb-scroll.component';
+
 
 const IsoDateRegExp: RegExp = /\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d(\.\d+|)([+-][0-2]\d:[0-5]\d|Z)/;
 
@@ -83,6 +85,8 @@ export class RbList4Component extends RbDataObserverComponent {
   @Input('enhancedrag') enhanceDragScript: string = "";
   @Input('showrefresh') showrefresh: boolean = true;
   @Input('emptytext') emptytext: string = "No records";
+  //@ViewChild('mainscroll', { read: ViewContainerRef, static: true }) mainscroll?: RbScrollComponent;
+  @ViewChild('mainscroll') mainscroll?: RbScrollComponent;
 
   enhancedList: any[] = []
   isoDateRegExp: RegExp = /\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d(\.\d+|)([+-][0-2]\d:[0-5]\d|Z)/;
@@ -122,9 +126,11 @@ export class RbList4Component extends RbDataObserverComponent {
   }
 
   onDatasetEvent(event: any) {
-    if(this.active) {
+    if(this.active && event.datasetgroup == null) {
       if(event.event == 'load' || event.event == 'removed' || event.event == 'clear' || event.event == 'update') {
         this.redraw();
+      } else if(event.event == 'select' && event.source != this) {
+        this.scrollToObject(event.object);
       }
     }
   }
@@ -208,12 +214,12 @@ export class RbList4Component extends RbDataObserverComponent {
 
   itemClicked(object: RbObject, event: any) {
     if(event.ctrlKey == true || event.metaKey == true) {
-      this.targetDataset?.addOneToSelection(object);
+      this.targetDataset?.addOneToSelection(object, this);
     } else if(event.shiftKey == true) {
-      this.targetDataset?.addRangeToSelection(object);
+      this.targetDataset?.addRangeToSelection(object, this);
     } else {
       let alreadySelected = this.targetDataset?.isObjectSelected(object);
-      if(!alreadySelected) this.targetDataset?.select(object);
+      if(!alreadySelected) this.targetDataset?.select(object, this);
       if(this.click != null) {
         let event = {alreadyselected: alreadySelected, object: object, dataset: this.targetDataset};
         this.click(event);
@@ -241,6 +247,17 @@ export class RbList4Component extends RbDataObserverComponent {
 
   refresh() {
     this.targetDataset?.refreshData(true);
+  }
+
+  scrollToObject(object: RbObject) {
+    console.log("List " + this.id + " scrolling to " + object.objectname + "." + object.uid);
+    let item = this.enhancedList.find(i => i.object == object);
+    if(item != null) {
+      let index = this.enhancedList.indexOf(item);
+      let height = this.mainscroll?.getContentHeight();
+      let top = index * (height / this.enhancedList.length);
+      this.mainscroll?.scrollToVPos(top, true);
+    }
   }
 
   onScroll(event: any) {

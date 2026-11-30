@@ -98,9 +98,11 @@ export class RbObject {
                 if(relatedRule != null && relatedRule.uiresolve != false) {
                     let dataValue = this.data[attribute];
                     let isArray = Array.isArray(dataValue);
+                    let isMap = !isArray && typeof dataValue === 'object';
                     if(isArray) this.related[attribute] = [];
-                    let array = isArray ? dataValue : [dataValue];
-                    for(var value of array) {
+                    else if(isMap) this.related[attribute] = {};
+                    let values = isArray ? dataValue : isMap ? dataValue : [dataValue];
+                    for(var [key, value] of Object.entries(values)) {
                         let relatedObject = null, uid = null, filter = null;
                         if(relatedRule.link == 'uid') {
                             uid = value;
@@ -120,11 +122,13 @@ export class RbObject {
                         }
                         if(relatedObject != null) {
                             if(isArray) this.related[attribute].push(relatedObject);
+                            else if(isMap) this.related[attribute][key] = relatedObject;
                             else this.related[attribute] = relatedObject;
                         } else {
                             let callback = (object: RbObject) => {
                                 this.loadingRelated = this.loadingRelated.filter((a: any) => a != attribute);
                                 if(isArray) this.related[attribute].push(object);
+                                else if(isMap) this.related[attribute][key] = object;
                                 else this.related[attribute] = object;
                                 this._adviseSetsOfChange();
                             };

@@ -1,10 +1,10 @@
-import { EventEmitter, Input, Output } from '@angular/core';
+import { ViewChild, Input, ViewContainerRef } from '@angular/core';
 import { Component } from '@angular/core';
 import { RbDataCalcComponent } from 'app/abstract/rb-datacalc';
 import { NavigateEvent, RbObject } from 'app/datamodel';
 import { ValueComparator } from 'app/helpers';
 import { RbDatasetComponent } from 'app/rb-dataset/rb-dataset.component';
-//import { RbSearchTarget } from 'app/rb-search/rb-search-target';
+import { BuildService } from 'app/services/build.service';
 import { FilterService } from 'app/services/filter.service';
 import { UserprefService } from 'app/services/userpref.service';
 import { CalendarSeriesConfig, CalendarEntry } from './rb-calendar-models';
@@ -19,7 +19,8 @@ import { filter } from 'rxjs';
 export class RbCalendarComponent extends RbDataCalcComponent<CalendarSeriesConfig>  /*implements RbSearchTarget*/ {
   @Input('layers') layers: any[];
   @Input('filter') _filterConfig: any;
-  //@Output() navigate: EventEmitter<any> = new EventEmitter();
+  @Input('toolbar') toolbarConfig : any;
+  @ViewChild('customtoolbar', { read: ViewContainerRef, static: true }) toolbar?: ViewContainerRef;
 
   _mode: string;
   data: any = {};
@@ -48,7 +49,8 @@ export class RbCalendarComponent extends RbDataCalcComponent<CalendarSeriesConfi
   constructor(
     private userprefService: UserprefService,
     private filterService: FilterService,
-    private navigateService: NavigateService
+    private navigateService: NavigateService,
+    private buildService: BuildService
   ) {
     super();
   }
@@ -65,6 +67,12 @@ export class RbCalendarComponent extends RbDataCalcComponent<CalendarSeriesConfi
     this._month = dt.getMonth();
     this._weekStarting = this.findStartOfTheWeek(new Date());
     this.mondayFirst = this.userPref.mondayfirst != null ? this.userPref.mondayfirst : false;
+    if(this.toolbarConfig != null && this.toolbar != null) {
+      for(var item of this.toolbarConfig) {
+        var context: any = {dataset: this.dataset, datasetgroup: this.datasetgroup};
+        this.buildService.buildConfigRecursive(this.toolbar, item, context);
+      }
+    }
     this.calcDisplayParams();
     if(this.layers != null && this.layers.length > 0) {
       this.layerOptions = [];

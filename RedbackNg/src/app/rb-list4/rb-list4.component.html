@@ -1,6 +1,7 @@
 <rb-scroll
-    (rbscroll)="onScroll($event)">
-    <div
+    (rbscroll)="onScroll($event)"
+    #mainscroll>
+    <div  
         *ngFor="let item of enhancedList"
         [rb-drag-object]="item.allowdrag ? item.object : null"
         [rb-drag-enhancedata]="enhanceDragDataCallback"                

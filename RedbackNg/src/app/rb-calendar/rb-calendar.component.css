@@ -15,6 +15,14 @@
     color: grey;
 }
 
+.rb-cal-custom-toolbar {
+    display: flex;
+    flex-direction: row;
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    align-items: center;
+}
+
 .rb-cal-week-header {
     display: flex;
     flex-direction: row;

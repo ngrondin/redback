@@ -1,6 +1,7 @@
 import { AfterContentInit, Component, ElementRef, EventEmitter, HostListener, Output, ViewChild, ViewContainerRef } from '@angular/core';
 import { RbContainerComponent } from 'app/abstract/rb-container';
 import { DragService } from 'app/services/drag.service';
+import { Animator } from 'app/helpers';
 
 @Component({
   selector: 'rb-scroll',
@@ -160,17 +161,35 @@ export class RbScrollComponent  extends RbContainerComponent implements AfterCon
     }, 10);
   }
 
-  public scrollToHPos(left: number) {
-    setTimeout(() => {
-      this.scroller.element.nativeElement.scrollLeft = left;
-    }, 10);
+  public scrollToHPos(left: number, animate = false) {
+    if(animate) {
+      let start = this.scroller.element.nativeElement.scrollLeft;
+      let dur = Math.round(Math.abs(left - start) / 2); 
+      new Animator((prog) => {
+        this.scroller.element.nativeElement.scrollLeft = Math.round((left - start) * prog) + start;
+      }, dur);      
+    } else {
+      setTimeout(() => this.scroller.element.nativeElement.scrollLeft = left, 10);
+    }
   }
 
-  public scrollToVPos(top: number) {
-    setTimeout(() => {
-      this.scroller.element.nativeElement.scrollTop = top;
-    }, 10);
+  public scrollToVPos(top: number, animate = false) {
+    if(animate) {
+      let start = this.scroller.element.nativeElement.scrollTop;
+      let dur = Math.round(Math.abs(top - start) / 2); 
+      new Animator((prog) => {
+        this.scroller.element.nativeElement.scrollTop = Math.round((top - start) * prog) + start;
+      }, dur);      
+    } else {
+      setTimeout(() => this.scroller.element.nativeElement.scrollTop = top, 10);
+    }
+  }
+
+  public getContentHeight() : number {
+    return this.content.element.nativeElement.clientHeight;
+  }
+
+  public getContentWidth() : number {
+    return this.content.element.nativeElement.clientWidth;
   }
 }
-
-

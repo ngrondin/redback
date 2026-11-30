@@ -735,6 +735,28 @@ export class RecalcPlanner {
     }
 }
 
+export class Animator {
+  callback: Function;
+  start: number;
+  total: number;
+
+  constructor(f: Function, ms) {
+    this.callback = f;
+    this.start = Date.now();
+    this.total = ms;
+    requestAnimationFrame(this.doFrame.bind(this));
+  }
+
+  doFrame(ts) {
+    const now = Date.now();
+    const progress = Math.min(1, (now - this.start) / this.total);
+    this.callback(progress);
+    if(progress < 1) {
+      requestAnimationFrame(this.doFrame.bind(this));      
+    }
+  }
+}
+
 export class CanvasTool {
 
     public static drawPolyline(graphctx, startx, starty, startdir, endx, endy, enddir) {
