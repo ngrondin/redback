@@ -3,7 +3,7 @@ import { Component } from "@angular/core";
 import { Input, OnInit } from "@angular/core";
 import { Subscription } from "rxjs";
 import { RbActivatorComponent } from "./rb-activator";
-import { AppInjector } from "app/app.module";
+import { AppInjector } from "app/injector";
 
 @Component({template: ''})
 export abstract class RbComponent implements OnInit {

@@ -1,6 +1,6 @@
 import { Directive, ElementRef, Input, Pipe, PipeTransform, Renderer2, inject } from "@angular/core";
 import { Observer } from "rxjs";
-import { AppInjector } from "./app.module";
+import { AppInjector } from "./injector";
 import { NavigateEvent, RbObject, Time, XY } from "./datamodel";
 import { FilterService } from "./services/filter.service";
 import { UserprefService } from "./services/userpref.service";

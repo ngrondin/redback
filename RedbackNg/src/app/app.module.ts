@@ -8,6 +8,7 @@ import {JitCompilerFactory} from '@angular/platform-browser-dynamic';
 import { Injector } from '@angular/core';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { setAppInjector } from './injector';
 
 import { DesktopRootComponent } from './roots/desktop-root/desktop-root.component';
 import { DisplayRootComponent } from './roots/display-root/display-root.component';
@@ -182,11 +183,7 @@ export function createCompiler(compilerFactory: CompilerFactory) {
   return compilerFactory.createCompiler();
 }
 
-export let AppInjector: Injector;
-
-declare global {
-  interface Window { redback: any }
-}
+export { AppInjector } from './injector';
 window.redback = window.redback || {};
 
 
@@ -382,6 +379,6 @@ window.redback = window.redback || {};
 })
 export class AppModule { 
   constructor(private injector: Injector) {
-    AppInjector = this.injector;
+    setAppInjector(this.injector);
   }  
 }

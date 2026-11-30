@@ -1,24 +1,23 @@
 import { Injectable } from '@angular/core';
 import { ApiService } from './api.service';
-import { Observable, of, Observer, Subject } from 'rxjs';
+import { Observable, of, Observer, Subject, timeout } from 'rxjs';
 import { RbObject, RbFile, RbAggregate, RbObjectTransaction } from '../datamodel';
 import { ErrorService } from './error.service';
 import { ClientWSService, CONNECTION_LOST } from './clientws.service';
 import { FilterService } from './filter.service';
-import { Hasher } from '../helpers';
 import { LogService } from './log.service';
+import { DeferredFetchService, DeferredFetchSource } from './deferred-fetch.service';
 
+const FETCH_IDLE_TIMEOUT = 120000;
 
 
 @Injectable({
   providedIn: 'root'
 })
-export class DataService {
+export class DataService implements DeferredFetchSource {
   allObjects: { [objectname: string]: { [uid: string]: RbObject } };
   fetchCount: number = 0;
   objectUpdateObservers: Observer<RbObject>[] = [];
-  deferredFetchQueue: DeferredFetchQueue = new DeferredFetchQueue();
-  runningFinalization: boolean = false;
   connected: Subject<void> = new Subject<void>();
 
   constructor(
@@ -26,14 +25,16 @@ export class DataService {
     private clientWSService: ClientWSService,
     private errorService: ErrorService,
     private filterService: FilterService,
-    private logService: LogService
+    private logService: LogService,
+    private deferredFetch: DeferredFetchService
   ) {
     this.allObjects = {};
+    this.deferredFetch.attach(this);
     this.clientWSService.getObjectUpdateObservable().subscribe({
       next: (json) => {
         let list = Array.isArray(json) ? json : [json];
         list.forEach(json => this.receive(json));
-        this.finalizeReceipt();            
+        this.deferredFetch.runDeferred();            
       }
     });
     this.clientWSService.getStateObservable().subscribe(state => {
@@ -43,8 +44,13 @@ export class DataService {
 
   clear() {
     this.allObjects = {};
+    this.deferredFetch.clearAll();
     this.clientWSService.clearSubscriptions();
     this.objectUpdateObservers = []; 
+  }
+
+  isIdle() : boolean {
+    return this.fetchCount == 0;
   }
 
   get(objectname: string, uid: string) : RbObject {
@@ -92,7 +98,7 @@ export class DataService {
   fetch(objectname: string, uid: string) : Observable<RbObject> {
     return new Observable<RbObject>((observer) => {
       this.fetchCount++;
-      this.apiService.getObject(objectname, uid).subscribe({
+      this.apiService.getObject(objectname, uid).pipe(timeout(FETCH_IDLE_TIMEOUT)).subscribe({
         next: resp => {
           const rbObject = this.receive(resp);
           observer.next(rbObject);
@@ -100,7 +106,7 @@ export class DataService {
         complete: () => {
           observer.complete();
           this.fetchCount--;
-          this.finalizeReceipt();
+          this.deferredFetch.runDeferred();
         },
         error: error => {
           this.fetchFailed(observer, error);
@@ -112,7 +118,7 @@ export class DataService {
   fetchFirst(name: string, filter: any, search: string, sort: any) : Observable<RbObject> {
     return new Observable((observer) => {
       this.fetchCount++;
-      this.apiService.listObjects(name, filter, search, sort, 0, 1, false).subscribe({
+      this.apiService.listObjects(name, filter, search, sort, 0, 1, false).pipe(timeout(FETCH_IDLE_TIMEOUT)).subscribe({
         next: resp => {
           const rbObjectArray = Object.values(resp.list).map(json => this.receive(json));
           observer.next(rbObjectArray.length == 1 ? rbObjectArray[0] : null);
@@ -120,7 +126,7 @@ export class DataService {
         complete: () => {
           observer.complete();      
           this.fetchCount--;      
-          this.finalizeReceipt();
+          this.deferredFetch.runDeferred();
         },
         error: error => {
           this.fetchFailed(observer, error);
@@ -132,7 +138,7 @@ export class DataService {
   fetchList(name: string, filter: any, search: string, sort: any, page: number, pageSize: number, addRelated: boolean) : Observable<any> {
     return new Observable((observer) => {
       this.fetchCount++;
-      this.apiService.listObjects(name, filter, search, sort, page, pageSize, false).subscribe({
+      this.apiService.listObjects(name, filter, search, sort, page, pageSize, false).pipe(timeout(FETCH_IDLE_TIMEOUT)).subscribe({
         next: resp => {
           const rbObjectArray = Object.values(resp.list).map(json => this.receive(json));
           observer.next(rbObjectArray);
@@ -140,7 +146,7 @@ export class DataService {
         complete: () => {
           observer.complete();
           this.fetchCount--;
-          this.finalizeReceipt();
+          this.deferredFetch.runDeferred();
         },
         error: error => {
           this.fetchFailed(observer, error);
@@ -153,7 +159,7 @@ export class DataService {
     return new Observable((observer) => {
       this.fetchCount++;
       if(this.apiService.canStream()) {
-        this.apiService.streamObjects(name, filter, search, sort).subscribe({
+        this.apiService.streamObjects(name, filter, search, sort).pipe(timeout(FETCH_IDLE_TIMEOUT)).subscribe({
           next: resp => {
             const rbObjectArray = Object.values(resp.result).map(json => this.receive(json));
             observer.next(rbObjectArray);
@@ -161,7 +167,7 @@ export class DataService {
           complete: () => {
             observer.complete();
             this.fetchCount--;
-            this.finalizeReceipt();
+            this.deferredFetch.runDeferred();
           },
           error: error => {
             this.fetchFailed(observer, error);
@@ -174,7 +180,7 @@ export class DataService {
   }
 
   _fetchEntireList(observer: any, name: string, filter: any, search: string, sort: any, page: number, pageSize: number)  {
-    this.apiService.listObjects(name, filter, search, sort, page, pageSize, false).subscribe({
+    this.apiService.listObjects(name, filter, search, sort, page, pageSize, false).pipe(timeout(FETCH_IDLE_TIMEOUT)).subscribe({
       next: resp => {
         const rbObjectArray = Object.values(resp.list).map(json => this.receive(json));
         observer.next(rbObjectArray);
@@ -183,7 +189,7 @@ export class DataService {
         } else {
           observer.complete();
           this.fetchCount--;
-          this.finalizeReceipt();
+          this.deferredFetch.runDeferred();
         }
       }, 
       error: error => {
@@ -195,7 +201,7 @@ export class DataService {
   fetchRelatedList(name: string, uid: string, attribute: string, filter: any, search: string, sort: any, addRelated: boolean) : Observable<any> {
     return new Observable((observer) => {
       this.fetchCount++;
-      this.apiService.listRelatedObjects(name, uid, attribute, filter, search, sort, false).subscribe({
+      this.apiService.listRelatedObjects(name, uid, attribute, filter, search, sort, false).pipe(timeout(FETCH_IDLE_TIMEOUT)).subscribe({
         next: resp => {
           const rbObjectArray = Object.values(resp.list).map(json => this.receive(json));
           observer.next(rbObjectArray);
@@ -203,7 +209,7 @@ export class DataService {
         complete: () => {
           observer.complete();
           this.fetchCount--;
-          this.finalizeReceipt();
+          this.deferredFetch.runDeferred();
         },
         error: error => {
           this.fetchFailed(observer, error);
@@ -217,15 +223,7 @@ export class DataService {
     if(error != CONNECTION_LOST) this.errorService.receiveHttpError(error);
     observer.error(error);
     this.fetchCount--;
-    this.finalizeReceipt();
-  }
-
-  enqueueDeferredFetch(name: string, uid: string, callback: DefferredCallback) {
-    this.deferredFetchQueue.get(name).addUid(uid, callback);
-  }
-
-  enqueueDeferredFetchList(name: string, filter: any, callback: DefferredCallback) {
-    this.deferredFetchQueue.get(name).addFilter(filter, callback);
+    this.deferredFetch.runDeferred();
   }
 
   receive(json: any) : RbObject {
@@ -242,67 +240,9 @@ export class DataService {
       this.remove(rbObject);
       return null;
     } else {
+      this.deferredFetch.objectReceived(rbObject);
       this.objectUpdateObservers.forEach((observer) => observer.next(rbObject));
       return rbObject;
-    }
-  }
-
-  async finalizeReceipt() {
-    if(this.fetchCount == 0 && !this.runningFinalization) {
-      this.runningFinalization = true;
-      let objectnames = Object.keys(this.deferredFetchQueue.objects);
-      if(objectnames.length > 0) {
-        let objectname = objectnames[0];
-        let deferredObject = this.deferredFetchQueue.get(objectname);
-        this.logService.debug("Executing deferred request " + objectname + ":" + deferredObject.id);
-        let filter = null;
-        let count = 0;
-        let uids = Object.keys(deferredObject.uids);
-        if(uids.length > 0) {
-          filter = {uid:{$in: uids}};
-          count += uids.length;
-        }
-        if(deferredObject.filters.length > 0) {
-          let subfilter = deferredObject.filters.map(f => f.data);
-          filter = {$or: (filter != null ? subfilter.concat(filter) : subfilter)};  
-          count += deferredObject.filters.length * 2; //Times 2 in order to allow for domain overridden objects
-        }
-        this.apiService.streamObjects(objectname, filter, null, null).subscribe(
-          {
-            next: resp => {
-              resp.result.forEach(json => {
-                try {
-                  let obj = this.receive(json);
-                  let callbacks = [];
-                  let deferredUid = deferredObject.uids[obj.uid];
-                  if(deferredUid != null) callbacks.push(...deferredUid.callbacks);
-                  let deferredFilters = deferredObject.filters.filter(f => this.filterService.applies(f.data, obj));
-                  deferredFilters.forEach(df => callbacks.push(...df.callbacks));
-                  callbacks.forEach(cb => cb(obj));
-                } catch(error) {
-                  this.logService.error("Error finalizing receipt for " + objectname + ": " + error);
-                }
-              });
-            },
-            complete: () => {
-              this.logService.debug("Finalized for deferred object " + objectname + ":" + deferredObject.id);
-              this.deferredFetchQueue.clear(objectname);
-              this.runningFinalization = false;
-              this.finalizeReceipt();
-            },
-            error: error => {
-              this.logService.error("Error finalizing receipt for " + objectname + ": " + error);
-              setTimeout(() => {
-                this.runningFinalization = false;
-                this.finalizeReceipt();
-              }, 1000);
-            }
-          }
-        );
-      } else {
-        this.clientWSService.sendUnsentSubscriptionRequests(); 
-        this.runningFinalization = false;
-      } 
     }
   }
 
@@ -425,7 +365,7 @@ export class DataService {
   aggregate(name: string, filter: any, search: string, tuple: any, metrics: any, base: any, page: number = 0, pageSize: number = 50) : Observable<RbAggregate[]> {
     return new Observable<RbAggregate[]>((observer) => {
       this.fetchCount++;
-      this.apiService.aggregateObjects(name, filter, search, tuple, metrics, base, page, pageSize).subscribe({
+      this.apiService.aggregateObjects(name, filter, search, tuple, metrics, base, page, pageSize).pipe(timeout(FETCH_IDLE_TIMEOUT)).subscribe({
         next: (resp) => {
           const rbAggregateArray = Object.values(resp.list).map(json => new RbAggregate(json, this));
           observer.next(rbAggregateArray);
@@ -433,7 +373,7 @@ export class DataService {
         complete: () => {
           observer.complete();
           this.fetchCount--;
-          this.finalizeReceipt();
+          this.deferredFetch.runDeferred();
         },
         error: (error) => {
           this.fetchFailed(observer, error);
@@ -477,67 +417,4 @@ export class DataService {
   }
 
 
-}
-
-type DefferredCallback = (object: RbObject) => void;
-let objId = 0;
-
-class DeferredUid {
-  callbacks: DefferredCallback[] = [];
-
-  constructor() {
-  }
-}
-
-class DeferredFilter {
-  data: any;
-  hash: number;
-  callbacks: DefferredCallback[] = [];
-
-  constructor(d: string, h: number) {
-    this.data = d;
-    this.hash = h;
-  }
-}
-
-class DefferedObject {
-  id: number = objId++;
-  uids: {[key: string]: DeferredUid} = {};
-  filters: DeferredFilter[] = []; 
-
-  addUid(uid: string, callback: DefferredCallback) {
-    let deferredUid = this.uids[uid];
-    if(deferredUid == null) {
-      deferredUid = new DeferredUid();
-      this.uids[uid] = deferredUid;
-    }
-    deferredUid.callbacks.push(callback);
-  }
-
-  addFilter(filter: any, callback: DefferredCallback) {
-    let filterHash = Hasher.hash(filter);
-    let deferredFilter = this.filters.find(f => f.hash == filterHash);
-    if(deferredFilter == null) {
-      deferredFilter = new DeferredFilter(filter, filterHash);
-      this.filters.push(deferredFilter);
-    }
-    deferredFilter.callbacks.push(callback);
-  }
-
-
-}
-
-class DeferredFetchQueue {
-  objects: {[key: string]: DefferedObject} = {};
-  
-  get(name: string): DefferedObject {
-    if(this.objects[name] == null) this.objects[name] = new DefferedObject();
-    return this.objects[name];
-  }
-
-  clear(name: string) {
-    if(this.objects[name] != null) {
-      delete this.objects[name];
-    }
-  }
 }

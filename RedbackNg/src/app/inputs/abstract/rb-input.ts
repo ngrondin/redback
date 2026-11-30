@@ -4,7 +4,7 @@ import { SimpleChanges } from '@angular/core';
 import { Input, Output, EventEmitter } from '@angular/core';
 import { Color } from '@swimlane/ngx-charts';
 import { RbDataObserverComponent } from 'app/abstract/rb-dataobserver';
-import { AppInjector } from 'app/app.module';
+import { AppInjector } from 'app/injector';
 import { RbObject } from 'app/datamodel';
 import { ColorConfig } from 'app/helpers';
 import { DialogService } from 'app/services/dialog.service';

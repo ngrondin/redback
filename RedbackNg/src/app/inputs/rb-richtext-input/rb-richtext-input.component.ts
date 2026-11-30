@@ -2,7 +2,7 @@ import { Component, Input, ViewChild } from '@angular/core';
 import { RbFieldInputComponent } from '../abstract/rb-field-input';
 import { FileReferenceResolver, HtmlParser } from 'app/helpers';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { AppInjector } from 'app/app.module';
+import { AppInjector } from 'app/injector';
 import { ApiService } from 'app/services/api.service';
 
 declare var Quill: any;
