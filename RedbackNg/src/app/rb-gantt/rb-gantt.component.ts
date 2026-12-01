@@ -153,14 +153,6 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
     if(data.hideemptybackgrounds != null) this.hideEmptyBackgrounds = data.hideemptybackgrounds;
   }
 
-  private scrollToStart() {
-    if(this.scrollStartMS != null && this.mainscroll?.element.nativeElement.offsetWidth > 0) {
-      let left = (this.scrollStartMS - this.timeConfig.startMS) * this.timeConfig.pxPerMS;
-      this.mainscroll?.scrollToHPos(Math.max(0, Math.min(left, this.timeConfig.widthPX)));
-      this.scrollStartMS = null;
-    }
-  }
-
   onActivationEvent(event: any) {
     if(this.active) {
       this.scrollTop = 0;
@@ -542,20 +534,6 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
     }
   }
 
-  public scrollToObject(object: RbObject) {
-    let spreads = this.spreads.filter(s => s.object != null && s.background != true && s.object.objectname == object.objectname && s.object.uid == object.uid);
-    let viewport = this.mainscroll?.element.nativeElement;
-    if(spreads.length == 0 || viewport == null) return;
-    let left = this.scrollLeft ?? 0, top = this.scrollTop ?? 0;
-    let right = left + viewport.clientWidth, bottom = top + viewport.clientHeight;
-    let inX = (s: GanttSpread) => s.start < right && s.start + s.width > left;
-    let inY = (s: GanttSpread) => s.laneTop + s.offsetTop < bottom && s.laneTop + s.offsetTop + s.height > top;
-    if(spreads.some(s => inX(s) && inY(s))) return;
-    let xOk = spreads.some(inX), yOk = spreads.some(inY);
-    if(!xOk || yOk) this.mainscroll?.scrollToHPos(Math.max(0, Math.min(...spreads.map(s => s.start)) - 30), true);
-    if(!yOk || xOk) this.mainscroll?.scrollToVPos(Math.max(0, Math.min(...spreads.map(s => s.laneTop + s.offsetTop)) - 30), true);
-  }
-
   public selectedOverlayLanes() : GanttOverlayLane[] {
     return this.selectedOverlayLaneIndexes.filter(i => i < this.overlays.length).map(i => this.overlays[i]);
   }
@@ -636,6 +614,28 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
     return !lane.isGroup && dataset != null && !dataset.isObjectHighlighted(lane.object);
   }
 
+  private scrollToStart() {
+    if(this.scrollStartMS != null && this.mainscroll?.element.nativeElement.offsetWidth > 0) {
+      let left = (this.scrollStartMS - this.timeConfig.startMS) * this.timeConfig.pxPerMS;
+      this.mainscroll?.scrollToHPos(Math.max(0, Math.min(left, this.timeConfig.widthPX)));
+      this.scrollStartMS = null;
+    }
+  }
+  
+  public scrollToObject(object: RbObject) {
+    let spreads = this.spreads.filter(s => s.object != null && s.background != true && s.object.objectname == object.objectname && s.object.uid == object.uid);
+    let viewport = this.mainscroll?.element.nativeElement;
+    if(spreads.length == 0 || viewport == null) return;
+    let left = this.scrollLeft ?? 0, top = this.scrollTop ?? 0;
+    let right = left + viewport.clientWidth, bottom = top + viewport.clientHeight;
+    let inX = (s: GanttSpread) => s.start < right && s.start + s.width > left;
+    let inY = (s: GanttSpread) => s.laneTop + s.offsetTop < bottom && s.laneTop + s.offsetTop + s.height > top;
+    if(spreads.some(s => inX(s) && inY(s))) return;
+    let xOk = spreads.some(inX), yOk = spreads.some(inY);
+    if(!xOk || yOk) this.mainscroll?.scrollToHPos(Math.max(0, Math.min(...spreads.map(s => s.start)) - 30), true);
+    if(!yOk || xOk) this.mainscroll?.scrollToVPos(Math.max(0, Math.min(...spreads.map(s => s.laneTop + s.offsetTop)) - 30), true);
+  }
+  
   public clickLane(lane: GanttLane) {
     if(lane instanceof GanttLaneGroup) {
       let key = lane.object?.uid ?? null;
