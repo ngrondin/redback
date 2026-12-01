@@ -33,6 +33,7 @@ export class RbLogComponent extends RbDataObserverComponent {
   @Input('colorexpression') colorexpression: string;
   @Input('editable') editable: any;
   @Input('canpost') canpost: boolean = true;
+  @Input('clickscript') clickscript?: string;
   
   @Output() posted: EventEmitter<any> = new EventEmitter();
 
@@ -52,6 +53,7 @@ export class RbLogComponent extends RbDataObserverComponent {
   category!: VAEConfig;
   group!: VAEConfig;
   color!: ColorConfig;
+  click?: Function;
 
   constructor(
     private dataService: DataService,
@@ -69,6 +71,7 @@ export class RbLogComponent extends RbDataObserverComponent {
     this.category = new VAEConfig({attribute: this.categoryattribute, expression: this.categoryexpression});
     this.group = new VAEConfig({attribute: this.groupattribute, expression: this.groupexpression});
     this.color = new ColorConfig({attribute: this.colorattribute, expression: this.colorexpression});
+    this.click = this.clickscript != null ? Function("event", this.clickscript) : undefined;
   }
 
   dataObserverDestroy() {
@@ -95,7 +98,7 @@ export class RbLogComponent extends RbDataObserverComponent {
   }
 
   public get canClick() : boolean {
-    return this.linkobjectattribute != null && this.linkuidattribute != null;
+    return this.click != null || (this.linkobjectattribute != null && this.linkuidattribute != null);
   }
 
   public get groups(): string[] {
@@ -151,7 +154,10 @@ export class RbLogComponent extends RbDataObserverComponent {
   }
 
   clickCard(object: RbObject) {
-    if(this.canClick) {
+    if(this.click != null) {
+      this.click({object: object, dataset: this.dataset});
+    }
+    if(this.linkobjectattribute != null && this.linkuidattribute != null) {
       let navEvent: NavigateEvent = {
         objectname: object.get(this.linkobjectattribute),
         datatargets: [{
