@@ -98,7 +98,8 @@ public class RedbackObjectJSWrapper extends SDynamicObject
 					Object value = arguments[1];
 					boolean doOnUpdate = arguments.length >= 3 ? (boolean)arguments[2] : true;
 					boolean checkEditability = arguments.length >= 4 ? (boolean)arguments[3] : true;
-					rbObject.put(attribute, new Value(value), doOnUpdate, checkEditability);
+					boolean doLookup = arguments.length >= 5 ? (boolean)arguments[4] : true;
+					rbObject.put(attribute, new Value(value), doOnUpdate, checkEditability, doLookup);
 					return null;
 				}
 			};				

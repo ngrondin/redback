@@ -396,13 +396,13 @@ public class RedbackObject extends RedbackElement
 		return filter;
 	}
 	
-	public void put(String name, Value value, boolean doOnUpdate, boolean checkEditability) throws RedbackException
+	public void put(String name, Value value, boolean doOnUpdate, boolean checkEditability, boolean doLookup) throws RedbackException
 	{
 		AttributeConfig attributeConfig = getObjectConfig().getAttributeConfig(name);
 		if(attributeConfig != null)
 		{
 			Value actualValue = value;
-			if(value.getObject() instanceof DataMap && attributeConfig.getRelatedObjectConfig() != null) 
+			if(doLookup && value.getObject() instanceof DataMap && attributeConfig.getRelatedObjectConfig() != null) 
 			{
 				DataMap filter = (DataMap)value.getObject();
 				List<RedbackObject> list = objectManager.listRelatedObjects(session, getObjectConfig().getName(), uid.getString(), name, filter, null, null, false);
@@ -456,12 +456,12 @@ public class RedbackObject extends RedbackElement
 	
 	public void put(String name, Value value) throws RedbackException 
 	{
-		put(name, value, true, true);
+		put(name, value, true, true, true);
 	}
 
 	public void put(String name, String value) throws RedbackException
 	{
-		put(name, new Value(value), true, true);
+		put(name, new Value(value), true, true, true);
 	}
 	
 	public void put(String name, RedbackObject relatedObject) throws RedbackException
@@ -792,7 +792,7 @@ public class RedbackObject extends RedbackElement
 					DataMap map = reverseValue != null && reverseValue instanceof DataMap ? (DataMap)reverseValue : new DataMap();
 					String mapKey = get(reverseMapAttribute).getString();
 					map.put(mapKey, revLinkVal);
-					relObject.put(reverseAttribute, new Value(map));
+					relObject.put(reverseAttribute, new Value(map), true, true, false);
 				} else if(reverseMapAttribute == null) {
 					DataList list = reverseValue != null && reverseValue instanceof DataList ? (DataList)reverseValue : new DataList();
 					if(!list.contains(revLinkVal)) {
