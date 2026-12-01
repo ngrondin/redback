@@ -62,6 +62,7 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
   overrideAllowPastDrop: boolean = false;
   scrollTop: number | null = null;
   scrollLeft: number | null = null;
+  scrollStartMS: number | null = null;
   labelAlts: any[] = [];
   lanes: GanttLane[] = [];
   spreads: GanttSpread[] = [];
@@ -147,8 +148,17 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
     if(data.start != null) this.timeConfig.startDate = typeof data.start == 'string' ? new Date(data.start) : data.start.getTime != null ? data.start : new Date();
     if(data.span != null) this.timeConfig.span = data.span;
     if(data.zoom != null) this.timeConfig.zoom = data.zoom;
+    if(data.scrollstart != null) this.scrollStartMS = (typeof data.scrollstart == 'string' ? new Date(data.scrollstart) : data.scrollstart).getTime();
     if (data.hideemptylanes != null) this.hideEmptyLanes = data.hideemptylanes;
     if(data.hideemptybackgrounds != null) this.hideEmptyBackgrounds = data.hideemptybackgrounds;
+  }
+
+  private scrollToStart() {
+    if(this.scrollStartMS != null && this.mainscroll?.element.nativeElement.offsetWidth > 0) {
+      let left = (this.scrollStartMS - this.timeConfig.startMS) * this.timeConfig.pxPerMS;
+      this.mainscroll?.scrollToHPos(Math.max(0, Math.min(left, this.timeConfig.widthPX)));
+      this.scrollStartMS = null;
+    }
   }
 
   onActivationEvent(event: any) {
@@ -314,6 +324,7 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
     this.calcLanes();
     this.calcDependencies();
     this.calcOverlayLanes();
+    this.scrollToStart();
     this.logService.debug("Gantt " + this.id + ": calc, lanes: " + this.lanes.length + ", overlays: " + this.overlays.length + ", spreads: " + this.spreads.length + ", dragging: " + this.spreads.filter(s => s.dragging == true).length);
     this.drawCanvas();
   }
