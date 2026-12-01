@@ -398,7 +398,7 @@ export class RbDatasetComponent extends RbSetComponent /*implements RbSearchTarg
 
   public addOneToSelection(object: RbObject, source?: any) {
     if(this._selectedObjects.length == 0) {
-      this.select(object);
+      this.select(object, source);
     } else {
       this._selectedObjects.push(object);
       this.publishEvent('select', object, source);
