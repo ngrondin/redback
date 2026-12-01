@@ -45,7 +45,7 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
   @Input('zoomvariable') zoomVariable: string | null = null;
   @Input('emptymessage') emptyMessage: string | null = null;
   @ViewChild('customtoolbar', { read: ViewContainerRef, static: true }) toolbar?: ViewContainerRef;
-  @ViewChild('mainscroll', { read: ViewContainerRef, static: true }) mainscroll?: RbScrollComponent;
+  @ViewChild('mainscroll', { static: true }) mainscroll?: RbScrollComponent;
   @ViewChild('canvas', { read: ViewContainerRef, static: true }) canvas?: ViewContainerRef;
   @ViewChild('contextanchor', { read: ViewContainerRef, static: true }) contextAnchorRef?: ViewContainerRef;
 
@@ -74,10 +74,6 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
   dragSelectStart: XY  | null = null;
   dragSelectTopLeft: XY | null  = null;
   dragSelectSize: XY | null = null;
-
-  doFocus: boolean = false;
-  focusStartPX: number | null = null;
-  focusTopPX: number | null = null;
 
   openGroup: string | null = null;
   collapsedLaneGroups: (string | null)[] = [];
@@ -170,6 +166,7 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
   onDatasetEvent(event: any) {
     if(event.event == 'select') {
       this.drawCanvas();
+      if(event.source != this && event.object != null) this.scrollToObject(event.object);
     } else {
       super.onDatasetEvent(event);
     }
@@ -314,17 +311,11 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
 
   calc() {
     this.sizes.calc();
-    this.focusStartPX = null;
-    this.focusTopPX = null;
-
     this.calcLanes();
     this.calcDependencies();
     this.calcOverlayLanes();
     this.logService.debug("Gantt " + this.id + ": calc, lanes: " + this.lanes.length + ", overlays: " + this.overlays.length + ", spreads: " + this.spreads.length + ", dragging: " + this.spreads.filter(s => s.dragging == true).length);
     this.drawCanvas();
-    if(this.doFocus == true) {
-      this.focus();
-    }
   }
 
   private calcLanes() {
@@ -468,11 +459,6 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
       spread.dragging = this.isObjectDragging(obj);
       this.spreads.push(spread);
       this.spreadMap[`${obj.objectname}.${obj.uid}`] = spread;
-      if(spread.selected) {
-        if(this.focusStartPX == null || (this.focusStartPX != null && startPX < this.focusStartPX)) this.focusStartPX = startPX;
-        let topPX = offsetTop + spread.laneTop;
-        if(this.focusTopPX == null || (this.focusTopPX != null && topPX < this.focusTopPX)) this.focusTopPX = topPX;
-      }
     }
     return spread;
   }
@@ -545,12 +531,18 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
     }
   }
 
-  private focus() {
-    if(this.focusStartPX != null && this.focusTopPX != null) {
-      this.mainscroll?.scrollToHPos(Math.max(0, this.focusStartPX - 30));
-      this.mainscroll?.scrollToVPos(Math.max(0, this.focusTopPX - 30));
-      this.doFocus = false;
-    }
+  public scrollToObject(object: RbObject) {
+    let spreads = this.spreads.filter(s => s.object != null && s.background != true && s.object.objectname == object.objectname && s.object.uid == object.uid);
+    let viewport = this.mainscroll?.element.nativeElement;
+    if(spreads.length == 0 || viewport == null) return;
+    let left = this.scrollLeft ?? 0, top = this.scrollTop ?? 0;
+    let right = left + viewport.clientWidth, bottom = top + viewport.clientHeight;
+    let inX = (s: GanttSpread) => s.start < right && s.start + s.width > left;
+    let inY = (s: GanttSpread) => s.laneTop + s.offsetTop < bottom && s.laneTop + s.offsetTop + s.height > top;
+    if(spreads.some(s => inX(s) && inY(s))) return;
+    let xOk = spreads.some(inX), yOk = spreads.some(inY);
+    if(!xOk || yOk) this.mainscroll?.scrollToHPos(Math.max(0, Math.min(...spreads.map(s => s.start)) - 30), true);
+    if(!yOk || xOk) this.mainscroll?.scrollToVPos(Math.max(0, Math.min(...spreads.map(s => s.laneTop + s.offsetTop)) - 30), true);
   }
 
   public selectedOverlayLanes() : GanttOverlayLane[] {
@@ -575,12 +567,12 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
 
   public select(object: RbObject) {
     let dataset = this.getDatasetForObject(object);
-    dataset?.select(object);
+    dataset?.select(object, this);
   }
 
   public addOneToSelection(object: RbObject) {
     let dataset = this.getDatasetForObject(object);
-    dataset?.addOneToSelection(object);
+    dataset?.addOneToSelection(object, this);
   }
 
   public selectArea(start: number, end: number, top: number, bottom: number) {
