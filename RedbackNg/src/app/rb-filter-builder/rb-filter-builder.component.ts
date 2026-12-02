@@ -185,7 +185,7 @@ export class RbFilterBuilderComponent implements OnInit {
       if(residualFilter != null) {
         fltr = this.filterService.mergeFilters(fltr, residualFilter);
       }
-      if(this.baseFilter != null) {
+      if(this.filterConfig.useBaseFilter == true && this.baseFilter != null) {
         fltr = this.filterService.mergeFilters(fltr, this.baseFilter);
       }
       fltr = this.filterService.resolveFilter(fltr, this.dataset.relatedObject, this.dataset.dataset, this.dataset.relatedObject);
