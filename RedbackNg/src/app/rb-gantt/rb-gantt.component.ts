@@ -632,8 +632,9 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
     let inY = (s: GanttSpread) => s.laneTop + s.offsetTop < bottom && s.laneTop + s.offsetTop + s.height > top;
     if(spreads.some(s => inX(s) && inY(s))) return;
     let xOk = spreads.some(inX), yOk = spreads.some(inY);
-    if(!xOk || yOk) this.mainscroll?.scrollToHPos(Math.max(0, Math.min(...spreads.map(s => s.start)) - 30), true);
-    if(!yOk || xOk) this.mainscroll?.scrollToVPos(Math.max(0, Math.min(...spreads.map(s => s.laneTop + s.offsetTop)) - 30), true);
+    let topTarget = yOk ? top : Math.max(0, Math.min(...spreads.map(s => s.laneTop + s.offsetTop)) - 30);
+    let leftTarget = xOk ? left : Math.max(0, Math.min(...spreads.map(s => s.start)) - 30);
+    if(!xOk || !yOk) this.mainscroll?.scrollToPos(topTarget, leftTarget, true);
   }
   
   public clickLane(lane: GanttLane) {

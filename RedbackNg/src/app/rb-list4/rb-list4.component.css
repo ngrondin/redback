@@ -46,11 +46,14 @@ rb-scroll ::ng-deep .rb-scroll-content {
 .rb-list-item-row {
     display: flex;
     flex: 1 1 auto;
-	flex-direction: row;
+    flex-direction: row;
     align-items: center;
-    margin: var(--v12px) var(--v20px);
+    padding: var(--v12px) var(--v20px);
     min-height: min(3.2vw, 61px);
     overflow: hidden;
+    border-width: var(--v2px);
+    border-style: solid;
+    border-color: transparent;
 }
 
 .rb-list-item-image {

@@ -162,26 +162,33 @@ export class RbScrollComponent  extends RbContainerComponent implements AfterCon
   }
 
   public scrollToHPos(left: number, animate = false) {
-    if(animate) {
-      let start = this.scroller.element.nativeElement.scrollLeft;
-      let dur = Math.round(Math.abs(left - start) / 2); 
-      new Animator((prog) => {
-        this.scroller.element.nativeElement.scrollLeft = Math.round((left - start) * prog) + start;
-      }, dur);      
-    } else {
-      setTimeout(() => this.scroller.element.nativeElement.scrollLeft = left, 10);
-    }
+    this.scrollToPos(this.scroller.element.nativeElement.scrollTop, left, animate);
   }
 
   public scrollToVPos(top: number, animate = false) {
-    if(animate) {
-      let start = this.scroller.element.nativeElement.scrollTop;
-      let dur = Math.round(Math.abs(top - start) / 2); 
+    this.scrollToPos(top, this.scroller.element.nativeElement.scrollLeft, animate);
+  }
+
+  public scrollToPos(top: number, left: number, animate = false) {
+    const element = this.scroller.element.nativeElement;
+    left = Math.max(0, Math.min(left, element.scrollWidth - element.clientWidth));
+    top = Math.max(0, Math.min(top, element.scrollHeight - element.clientHeight));
+    if (animate) {
+      const startLeft = element.scrollLeft;
+      const startTop = element.scrollTop;
+      const distanceLeft = left - startLeft;
+      const distanceTop = top - startTop;
+      const dur = 1000;
       new Animator((prog) => {
-        this.scroller.element.nativeElement.scrollTop = Math.round((top - start) * prog) + start;
-      }, dur);      
+        const eased = prog < 0.5 ? 4 * prog * prog * prog : 1 - Math.pow(-2 * prog + 2, 3) / 2;
+        element.scrollLeft = Math.round(startLeft + distanceLeft * eased);
+        element.scrollTop = Math.round(startTop + distanceTop * eased);
+      }, dur);
     } else {
-      setTimeout(() => this.scroller.element.nativeElement.scrollTop = top, 10);
+      setTimeout(() => {
+        element.scrollLeft = left;
+        element.scrollTop = top;
+      }, 10);
     }
   }
 

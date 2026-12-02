@@ -85,7 +85,7 @@ export class RbList4Component extends RbDataObserverComponent {
   @Input('enhancedrag') enhanceDragScript: string = "";
   @Input('showrefresh') showrefresh: boolean = true;
   @Input('emptytext') emptytext: string = "No records";
-  //@ViewChild('mainscroll', { read: ViewContainerRef, static: true }) mainscroll?: RbScrollComponent;
+  @Input('selectedbordercolor') selectedBorderColor: string | null = null;
   @ViewChild('mainscroll') mainscroll?: RbScrollComponent;
 
   enhancedList: any[] = []
