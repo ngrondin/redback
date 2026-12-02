@@ -102,11 +102,18 @@ export class RbAggregatesetComponent extends RbSetComponent {
   public fetchNextPage() {
     if(this.master == null || (this.master != null && this.master.relationship && this.relatedObject != null)) {
       this.resolvedFilter = this.filterService.resolveFilter(this.mergeFilters(), this.relatedObject, this.dataset, this.dataset?.relatedObject);
-      this.dataService.aggregate(this.objectname, this.resolvedFilter, null, this.tuple, this.metrics, this.base, this.nextPage).subscribe(
+      this.dataService.aggregate(this.objectname, this.resolvedFilter, null, this.resolvedTuple(), this.metrics, this.base, this.nextPage).subscribe(
         data => this.setAggregates(data)
       );
       this._isLoading = true;
     }
+  }
+
+  // A tuple item with a dateformat groups dates as text in the browser's timezone, unless it names its own
+  private resolvedTuple() : any {
+    if(!Array.isArray(this.tuple)) return this.tuple;
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return this.tuple.map((item: any) => item != null && typeof item == 'object' && item.dateformat != null && item.timezone == null ? {...item, timezone: timezone} : item);
   }
 
   public setAggregates(data: RbAggregate[]) {
