@@ -1141,7 +1141,7 @@ public class ObjectManager
 		if(filter != null)
 			objectFilterAndList.add(filter);
 		if(searchText != null  &&  searchText.length() > 0)
-			objectFilterAndList.add(generateSearchFilter(session, objectName, searchText.trim()));
+			objectFilterAndList.add(generateSearchFilter(session, objectName, searchText.trim(), filter));
 		DataMap rightsReadFilter = generateRightsReadFilter(session, objectName);
 		if(rightsReadFilter != null)
 			objectFilterAndList.add(rightsReadFilter);
@@ -1292,15 +1292,24 @@ public class ObjectManager
 		return dbSort;
 	}
 	
-	protected DataMap generateSearchFilter(Session session, String objectName, String searchText) throws RedbackException
+	/**
+	 * Builds the search part of a list filter: a regex on every searchable attribute, and for a
+	 * searchable related attribute, the uids of the related objects whose own searchable attributes match.
+	 * When a hard filter is given, the related search only looks at the related objects that the
+	 * filtered objects point to (see getLinkValuesInFilter), so a small list does not scan a big related
+	 * collection. The result is the same, as the hard filter is applied to the list anyway.
+	 */
+	protected DataMap generateSearchFilter(Session session, String objectName, String searchText, DataMap hardFilter) throws RedbackException
 	{
-		String key = session.getUserProfile().getUsername() + ":" + objectName + ":" + searchText;
+		String key = session.getUserProfile().getUsername() + ":" + objectName + ":" + searchText + (hardFilter != null ? ":" + hardFilter.toString(true) : "");
 		DataMap filter = searchCache.get(key);
 		if(filter == null) {
 			String regexExpr = "(?i)" + StringUtils.escapeRegex(searchText) + "";
 			filter = new DataMap();
 			DataList orList = new DataList();
 			ObjectConfig config = objectConfigs.get(session, objectName);
+			DataMap hardDbFilter = null;
+			boolean hardDbFilterDone = false;
 			Iterator<String> it = config.getAttributeNames().iterator();
 			while(it.hasNext())
 			{
@@ -1335,7 +1344,18 @@ public class ObjectManager
 							if(relatedOrList.size() > 0)
 							{
 								DataMap relatedFilter = new DataMap("$or", relatedOrList);
-								List<RedbackObject> result = listObjects(session, relatedObjectName, relatedFilter, null, null, false, 0, 1000);
+								if(!hardDbFilterDone) {
+									hardDbFilter = generateNarrowingDBFilter(session, config, hardFilter);
+									hardDbFilterDone = true;
+								}
+								DataList linkValues = getLinkValuesInFilter(config, attributeConfig, hardDbFilter);
+								if(linkValues != null) {
+									DataList relatedAndList = new DataList();
+									relatedAndList.add(new DataMap(roc.getLinkAttributeName(), new DataMap("$in", linkValues)));
+									relatedAndList.add(relatedFilter);
+									relatedFilter = new DataMap("$and", relatedAndList);
+								}
+								List<RedbackObject> result = linkValues != null && linkValues.size() == 0 ? new ArrayList<RedbackObject>() : listObjects(session, relatedObjectName, relatedFilter, null, null, false, 0, 1000);
 								if(result.size() > 0)
 								{
 									DataMap orTerm = new DataMap();
@@ -1359,8 +1379,55 @@ public class ObjectManager
 			if(orList.size() > 1)
 				filter.put("$or", orList);
 			searchCache.put(key, filter);
-		} 
+		}
 		return filter;
+	}
+
+	/**
+	 * The hard filter as a db filter, resolved once per search for all related attributes (resolving
+	 * it can itself list related objects). Null when there is no hard filter or the object is not stored.
+	 */
+	protected DataMap generateNarrowingDBFilter(Session session, ObjectConfig objectConfig, DataMap hardFilter) throws RedbackException
+	{
+		if(hardFilter == null || hardFilter.keySet().size() == 0 || !objectConfig.isPersistent())
+			return null;
+		try
+		{
+			return generateDBFilter(session, objectConfig, hardFilter);
+		}
+		catch(DataException e)
+		{
+			throw new RedbackException("Error generating the filter for the search", e);
+		}
+	}
+
+	/**
+	 * The distinct values of a related attribute among the objects the hard db filter keeps, read with one
+	 * group by on the object's own collection. Returns null (no narrowing) when there is no hard filter,
+	 * the attribute holds lists, or there are more values than one related search page (1000).
+	 */
+	protected DataList getLinkValuesInFilter(ObjectConfig objectConfig, AttributeConfig attributeConfig, DataMap dbFilter) throws RedbackException
+	{
+		String dbKey = attributeConfig.getDBKey();
+		if(dbFilter == null || dbKey.contains("."))
+			return null;
+		int max = 1000;
+		DataList dbTuple = new DataList();
+		dbTuple.add(dbKey);
+		DataMap dbResult = dataClient.aggregateData(objectConfig.getCollection(), dbFilter, dbTuple, new DataList(), null, 0, max + 1);
+		DataList rows = dbResult.getList("result");
+		if(rows.size() > max)
+			return null;
+		DataList values = new DataList();
+		for(int i = 0; i < rows.size(); i++)
+		{
+			DataEntity value = rows.getObject(i).get(dbKey);
+			if(value instanceof DataLiteral && ((DataLiteral)value).getObject() != null)
+				values.add(((DataLiteral)value).getObject());
+			else if(value != null)
+				return null;
+		}
+		return values;
 	}
 
 	
