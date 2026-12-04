@@ -172,6 +172,7 @@ export class LoadedView extends RbActivatorComponent {
     setsWithIds: RbSetComponent[] = [];
     tabSections: RbTabSectionComponent[] = [];
     compsWithIds: RbComponent[] = [];
+    script: any = {};
     logService: LogService;
 
     constructor(
