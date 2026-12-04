@@ -766,8 +766,8 @@ public class ObjectManager
 		try
 		{
 			DataMap objectFilter = generateObjectFilter(session, objectName, filter, searchText);
-			if(base != null)
-				objectFilter.merge(new DataMap("$or", base));
+			//if(base != null)
+			//	objectFilter.merge(new DataMap("$or", base)); //To be honest, I don't remember why the base needed to be added as a filter.
 			DataList dbResultList = null;
 			
 			if(objectConfig.isPersistent()) 

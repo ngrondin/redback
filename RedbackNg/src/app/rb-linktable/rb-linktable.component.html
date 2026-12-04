@@ -80,6 +80,7 @@
                             *ngIf="col.icon == null && col.link != null && col.checkbox == false && !col.loading"
                             [style.color]="col.foreColor"
                             [style.font-weight]="col.bold == true ? 700 : null"
+                            [class]="col.wrap == true ? 'rb-linktable-rowitem-wrap' : ''"
                             (click)="clickLink(col.link, line.object)">
                             {{col.formattedValue}}
                         </a>
@@ -87,6 +88,7 @@
                             *ngIf="col.icon == null && col.modal != null && col.checkbox == false && !col.loading"
                             [style.color]="col.foreColor"
                             [style.font-weight]="col.bold == true ? 700 : null"
+                            [class]="col.wrap == true ? 'rb-linktable-rowitem-wrap' : ''"
                             (click)="clickModal(col.modal, line.object)">
                             {{col.formattedValue}}
                         </a>
@@ -97,7 +99,7 @@
                         </rb-checkbox>
                         <span
                             *ngIf="col.icon == null && col.link == null && col.modal == null && col.checkbox == false && !col.loading"
-                            [class]="col.wrap == true ? 'rb-linktable-rowitem-wrapspan' : ''"
+                            [class]="col.wrap == true ? 'rb-linktable-rowitem-wrap' : ''"
                             [style.color]="col.foreColor"
                             [style.font-weight]="col.bold == true ? 700 : null">
                             {{col.formattedValue}}

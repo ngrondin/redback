@@ -147,7 +147,7 @@ rb-scroll ::ng-deep .rb-scroll-scroller {
     padding: var(--v5px);
 }
 
-.rb-linktable-rowitem-wrapspan {
+.rb-linktable-rowitem-wrap {
     white-space: wrap!important;
 }
 
