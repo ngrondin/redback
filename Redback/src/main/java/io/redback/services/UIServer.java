@@ -127,6 +127,12 @@ public abstract class UIServer extends AuthenticatedServiceProvider
 					response.setData(getView(session, name));
 					response.metadata.put("mime", "application/json");						
 				}
+				else if(category.equals("script"))
+				{
+					Logger.finer("rb.ui.getscript", new DataMap("name", name));
+					response.setData(getScript(session, name));
+					response.metadata.put("mime", "application/javascript");
+				}
 				else if(category.equals("img")) {
 					Logger.finer("rb.ui.getimg", new DataMap("name", name));
 					byte[] bytes = getImage(session, name);
@@ -172,6 +178,8 @@ public abstract class UIServer extends AuthenticatedServiceProvider
 	protected abstract DataMap getAppConfig(Session session, String name) throws RedbackException;
 	
 	protected abstract DataMap getView(Session session, String name) throws RedbackException;
+
+	protected abstract String getScript(Session session, String name) throws RedbackException;
 	
 	protected abstract byte[] getImage(Session session, String name) throws RedbackException;
 
