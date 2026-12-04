@@ -23,7 +23,7 @@ export class RbLinktableComponent extends RbDataObserverComponent {
   @Input('view') view?: string;
   @Input('grid') grid: boolean = false;
   @Input('flexfill') flexfill: boolean = true;
-  @HostBinding('style.flex') get fillSpace() { return this.flexfill ? "1 1 0" : "0 0 auto";}
+  @HostBinding('style.flex') get fillSpace() { return this.flexfill ? "1 1 0" : "0 1 auto";}
   @ViewChildren(RbRowViewContainerDirective) headers: QueryList<RbRowViewContainerDirective>;
 
   allColumns: LinkTableColumnConfig[] = [];

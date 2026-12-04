@@ -10,7 +10,7 @@ import { LogService } from './log.service';
 const FINALIZE_IDLE_TIMEOUT = 30000;
 const FINALIZE_RETRY_DELAY = 10000;
 const FINALIZE_MAX_ATTEMPTS = 3;
-const FINALIZE_MAX_CONCURRENT = 3;
+const FINALIZE_MAX_CONCURRENT = 1;
 
 //Returns true when the callback is done waiting for the object (linked, or confirmed missing)
 export type DeferredCallback = (object: RbObject | null, confirmedMissing: boolean) => boolean;
