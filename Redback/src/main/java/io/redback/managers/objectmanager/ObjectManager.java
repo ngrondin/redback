@@ -342,10 +342,12 @@ public class ObjectManager
 	protected synchronized void loadSettings()
 	{
 		try {
-			DataMap result = settingsCollection.getData(new DataMap());
-			DataList resultList = result.getList("result");
-			settings.load(resultList);
-			Logger.info("rb.object.loadsettings");
+			if(settingsCollection != null) {
+				DataMap result = settingsCollection.getData(new DataMap());
+				DataList resultList = result.getList("result");
+				settings.load(resultList);
+				Logger.info("rb.object.loadsettings");				
+			}
 		} catch(Exception e) {
 			Logger.severe("rb.object.loadsettings", e);
 		}	

@@ -2,7 +2,6 @@ import { ViewChild, Input, ViewContainerRef } from '@angular/core';
 import { Component } from '@angular/core';
 import { RbDataCalcComponent } from 'app/abstract/rb-datacalc';
 import { NavigateEvent, RbObject } from 'app/datamodel';
-import { ValueComparator } from 'app/helpers';
 import { RbDatasetComponent } from 'app/rb-dataset/rb-dataset.component';
 import { BuildService } from 'app/services/build.service';
 import { FilterService } from 'app/services/filter.service';
@@ -16,7 +15,7 @@ import { filter } from 'rxjs';
   templateUrl: './rb-calendar.component.html',
   styleUrls: ['./rb-calendar.component.css']
 })
-export class RbCalendarComponent extends RbDataCalcComponent<CalendarSeriesConfig>  /*implements RbSearchTarget*/ {
+export class RbCalendarComponent extends RbDataCalcComponent<CalendarSeriesConfig>  {
   @Input('layers') layers: any[];
   @Input('filter') _filterConfig: any;
   @Input('toolbar') toolbarConfig : any;
@@ -162,6 +161,17 @@ export class RbCalendarComponent extends RbDataCalcComponent<CalendarSeriesConfi
           cfg.active = false;
       }
     }
+    if(this.toolbarConfig == null) {
+      for(let layerConfig of this.layers) {
+        if(val.toString() == layerConfig.datasets.toString() && layerConfig.toolbar != null) {
+          this.toolbar.clear();
+          for(var item of layerConfig.toolbar) {
+            var context: any = {dataset: this.dataset, datasetgroup: this.datasetgroup};
+            this.buildService.buildConfigRecursive(this.toolbar, item, context);              
+          }
+        }
+      }      
+    }
     this.userprefService.setUISwitch('user', 'calendar', this.id, {layer: val});
     this.updateData(true);
   }
@@ -234,13 +244,13 @@ export class RbCalendarComponent extends RbDataCalcComponent<CalendarSeriesConfi
   }
 
   getFilterSortForSeries(config: CalendarSeriesConfig) : any {
-    let filter = {};
-    filter = this.filterService.mergeFilters(filter, this.userFilter);
+    let dataset = this.getDatasetForConfig(config);
+    let filter = dataset.userFilter ?? {};
     filter[config.dateAttribute] = {
       $gt: "'" + this.startDate.toISOString() + "'",
       $lt: "'" + this.endDate.toISOString() + "'"
     }
-    return {filter: filter, search: this.userSearchString};
+    return {filter: filter, search: dataset.userSearch};
   }
 
   calc() {
@@ -344,55 +354,16 @@ export class RbCalendarComponent extends RbDataCalcComponent<CalendarSeriesConfi
     }
   }
 
-  filterSort(event: any) : boolean {
-    if(('filter' in event && ValueComparator.notEqual(event.filter, this.userFilter))
-     || ('search' in event && event.search != this.userSearchString)) {
-      if('filter' in event) this.userFilter = event.filter;
-      if('search' in event) this.userSearchString = event.search;
-      return this.updateData(true);
-    } else {
-      return false;
+  
+  public droppedOn(event: any, day) {
+    let objects = Array.isArray(event.data) ? event.data : [event.data];
+    let targetDayEnd = new Date(day.filter['$lt'].replaceAll("'", ""));
+    for(var object of objects) {
+      let cfg = this.getSeriesConfigForObject(object);
+      let dt = new Date(object.get(cfg.dateAttribute));
+      let diffDays = Math.floor((targetDayEnd.getTime() - dt.getTime()) / (24*60*60*1000));
+      let targetDt = new Date(dt.getTime() + (diffDays * 24*60*60*1000));
+      object.setValue(cfg.dateAttribute, targetDt);
     }
-  }
-
-
-  //Getter for SearchTarget
-
-  public getId(): string {
-    return null;
-  }
-
-  public getSearchTargetType(): string {
-    return "calendar";
-  }
-
-  public getObjectName(): string {
-    return null;
-  }
-
-  public getUserFilter() {
-    let filter = {};
-    let datasets = this._activeDatasets.map(ds => this.datasetgroup.datasets[ds]);
-    for(var ds of datasets) {
-      filter = this.filterService.mergeFilters(filter, ds.userFilter);
-    }
-    return filter;
-  }
-
-  public getUserSort() {
-    return null;
-  }
-
-  public getBaseFilter(): any {
-    let filter = {};
-    filter[this.activeSeries[0].dateAttribute] = {
-      $gt: "'" + this.startDate.toISOString() + "'",
-      $lt: "'" + this.endDate.toISOString() + "'"
-    }
-    return filter;
-  }
-
-  public getMasterFilter() : any {
-    return null;
   }
 }

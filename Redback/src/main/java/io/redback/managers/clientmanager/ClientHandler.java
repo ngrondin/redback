@@ -1,5 +1,6 @@
 package io.redback.managers.clientmanager;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,10 +44,12 @@ public class ClientHandler extends ClientStreamHandler {
 	
 	public synchronized void clientStreamClosed() throws RedbackException {
 		try {
-			for(String uid: streams.keySet()) 
-				streams.get(uid).close();
-			for(String uid: uploads.keySet()) 
-				uploads.get(uid).close();
+	        for(StreamEndpoint sep: new ArrayList<>(streams.values()))
+	            sep.close();
+	        for(StreamEndpoint sep: new ArrayList<>(uploads.values()))
+	            sep.close();
+	        streams.clear();
+	        uploads.clear();
 			sendUserUpdate(new DataMap("connected", false));
 			clientManager.onClientLeave(this);
 			Logger.info("rb.client.disconnect", new DataMap("gatewayconnid", gatewayConnectionId, "stats", getStats()));			

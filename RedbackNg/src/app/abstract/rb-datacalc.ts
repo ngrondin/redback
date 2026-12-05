@@ -96,7 +96,7 @@ export abstract class RbDataCalcComponent<T extends SeriesConfig> extends RbData
     }
 
     updateOtherData() : boolean {
-        return true;
+        return false;
     }
 
     forceDatasetReload() {
