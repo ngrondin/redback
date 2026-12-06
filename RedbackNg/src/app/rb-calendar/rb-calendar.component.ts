@@ -42,9 +42,6 @@ export class RbCalendarComponent extends RbDataCalcComponent<CalendarSeriesConfi
   layerOptions: any = null;
   _activeDatasets: any[] = [];
 
-  userFilter: any = {};
-  userSearchString: string;
-
   constructor(
     private userprefService: UserprefService,
     private filterService: FilterService,
@@ -245,7 +242,8 @@ export class RbCalendarComponent extends RbDataCalcComponent<CalendarSeriesConfi
 
   getFilterSortForSeries(config: CalendarSeriesConfig) : any {
     let dataset = this.getDatasetForConfig(config);
-    let filter = dataset.userFilter ?? {};
+    let filter = {};
+    filter = this.filterService.mergeFilters(filter, dataset.userFilter)
     filter[config.dateAttribute] = {
       $gt: "'" + this.startDate.toISOString() + "'",
       $lt: "'" + this.endDate.toISOString() + "'"
