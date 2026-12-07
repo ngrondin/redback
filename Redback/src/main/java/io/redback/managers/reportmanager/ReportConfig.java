@@ -13,6 +13,7 @@ public class ReportConfig {
 	protected String description;
 	protected String domain;
 	protected String category;
+	protected boolean async;
 
 	
 	public ReportConfig(ReportManager rm, DataMap c) throws RedbackException {
@@ -23,7 +24,7 @@ public class ReportConfig {
 		description = config.getString("description");
 		domain = config.getString("domain");
 		category = config.getString("category");
-
+		async = config.getBoolean("async");
 	}
 	
 	public String getName() {
@@ -44,6 +45,10 @@ public class ReportConfig {
 	
 	public String getCategory() {
 		return category;
+	}
+	
+	public boolean getAsync() {
+		return async;
 	}
 	
 	public DataMap getData() {

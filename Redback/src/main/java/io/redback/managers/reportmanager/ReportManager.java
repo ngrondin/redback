@@ -14,6 +14,7 @@ import io.firebus.script.ScriptFactory;
 import io.redback.client.ConfigClient;
 import io.redback.client.DataClient;
 import io.redback.client.FileClient;
+import io.redback.client.NotificationClient;
 import io.redback.client.ObjectClient;
 import io.redback.exceptions.RedbackException;
 import io.redback.managers.reportmanager.csv.CSVReport;
@@ -34,10 +35,12 @@ public class ReportManager implements Consumer {
 	protected String objectServiceName;
 	protected String dataServiceName;
 	protected String fileServiceName;
+	protected String notificationServiceName;
 	protected ConfigClient configClient;
 	protected ObjectClient objectClient;
 	protected DataClient dataClient;
 	protected FileClient fileClient;
+	protected NotificationClient notificationClient;
 	protected boolean includeLoaded;
 	protected ConfigCache<ReportConfig> configs;
 	protected Map<Integer, List<ReportConfig>> listsQueried;
@@ -51,10 +54,12 @@ public class ReportManager implements Consumer {
 			objectServiceName = config.getString("objectservice");
 			dataServiceName = config.getString("dataservice");
 			fileServiceName = config.getString("fileservice");
+			notificationServiceName = config.getString("notificationservice");
 			configClient = new ConfigClient(firebus, configServiceName);
 			objectClient = new ObjectClient(firebus, objectServiceName);
 			dataClient = new DataClient(firebus, dataServiceName);
 			fileClient = new FileClient(firebus, fileServiceName);
+			notificationClient = new NotificationClient(firebus, notificationServiceName);
 			ReportManager rm = this;
 			configs = new ConfigCache<ReportConfig>(configClient, "rbrs", "report", 3600000, new ConfigCache.ConfigFactory<ReportConfig>() {
 				public ReportConfig createConfig(DataMap map) throws Exception {
@@ -109,6 +114,10 @@ public class ReportManager implements Consumer {
 		return fileClient;
 	}
 	
+	public NotificationClient getNotificationClient() {
+		return notificationClient;
+	}
+	
 	public ScriptFactory getScriptFactory() {
 		return scriptFactory;
 	}
@@ -142,11 +151,16 @@ public class ReportManager implements Consumer {
 		}
 	}
 	
+	public void produceAsync(Session session, String name, List<ReportFilter> filters, String email) throws RedbackException {
+		ReportAsyncProducer producer = new ReportAsyncProducer(this, session, name, filters, email);
+		producer.start();
+	}
+	
 	public List<ReportInfo> list(Session session, String category) throws RedbackException {
-		List<ReportConfig> confgiList = configs.list(session, new DataMap("category", category));
+		List<ReportConfig> configList = configs.list(session, new DataMap("category", category));
 		List<ReportInfo> infos = new ArrayList<ReportInfo>();
-		for(ReportConfig rc: confgiList) {
-			infos.add(new ReportInfo(rc.getName(), rc.getDescription(), rc.getType(), rc.getDomain()));
+		for(ReportConfig rc: configList) {
+			infos.add(new ReportInfo(rc.getName(), rc.getDescription(), rc.getType(), rc.getAsync(), rc.getDomain()));
 		}
 		return infos;		
 	}

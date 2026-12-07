@@ -33,6 +33,10 @@ public class RedbackReportServer extends ReportServer {
 	protected String produceAndStore(Session session, String name, List<ReportFilter> filters) throws RedbackException {
 		return reportManager.produceAndStore(session, name, filters);
 	}
+	
+	protected void produceAsync(Session session, String name, List<ReportFilter> filters, String email) throws RedbackException {
+		reportManager.produceAsync(session, name, filters, email);
+	}
 
 	protected List<ReportInfo> list(Session session, String category) throws RedbackException {
 		return reportManager.list(session, category);

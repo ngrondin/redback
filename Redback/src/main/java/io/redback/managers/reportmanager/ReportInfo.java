@@ -7,11 +7,13 @@ public class ReportInfo {
 	public String description;
 	public String domain;
 	public String type;
+	public boolean async;
 	
-	public ReportInfo(String n, String d, String t, String dm) {
+	public ReportInfo(String n, String d, String t, boolean a, String dm) {
 		name = n;
 		description = d;
 		type = t;
+		async = a;
 		domain = dm;
 	}
 	
@@ -19,6 +21,7 @@ public class ReportInfo {
 		name = c.getString("name");
 		description = c.getString("decription");
 		type = c.getString("type");
+		async = c.getBoolean("async");
 		domain = c.getString("domain");
 	}
 	
@@ -28,6 +31,7 @@ public class ReportInfo {
 		map.put("description", description);
 		if(type != null)
 			map.put("type", type);
+		map.put("async", async);
 		if(domain != null)
 			map.put("domain", domain);
 		return map;

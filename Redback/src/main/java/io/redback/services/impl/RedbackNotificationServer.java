@@ -61,6 +61,7 @@ public class RedbackNotificationServer extends NotificationServer {
 	protected String smtpServer;
 	protected String smtpUser;
 	protected String smtpPass;
+	protected String defaultFromAddress;
 	protected String dataServiceName;
 	protected DataClient dataClient;
 	protected CollectionConfig userCollection;
@@ -79,6 +80,7 @@ public class RedbackNotificationServer extends NotificationServer {
 		smtpServer = config.getString("smtpserver");
 		smtpUser = config.getString("smtpuser");
 		smtpPass = config.getString("smtppassword");
+		defaultFromAddress = config.getString("defaultfromaddress");
 		dataServiceName = config.getString("dataservice");
 		dataClient = new DataClient(firebus, dataServiceName);
 		userCollection = new CollectionConfig(dataClient, config.getObject("usercollection"), "rbns_users");
@@ -119,7 +121,10 @@ public class RedbackNotificationServer extends NotificationServer {
 			        String bodyType = StringUtils.isHtml(email.body) ? "text/html; charset=utf-8" : "text/plain";
 			        Logger.fine("rb.notif.sendemail");
 			        Message msg = new MimeMessage(mailSession);
-			        msg.setFrom(email.from);
+			        if(email.from != null) 
+				        msg.setFrom(email.from);
+			        else 
+			        	msg.setFrom(new InternetAddress(defaultFromAddress));
 			        if(email.reply != null)
 			        	msg.setReplyTo(new Address[] {email.reply});
 			        msg.setRecipients(Message.RecipientType.TO, email.to);

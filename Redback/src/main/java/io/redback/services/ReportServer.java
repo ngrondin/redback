@@ -52,6 +52,7 @@ public abstract class ReportServer extends AuthenticatedServiceProvider {
 				ReportFilter reportFilter = new ReportFilter(object, filter, search, sort, uid);
 				reportFilters.add(reportFilter);
 			}
+			String email = request.getString("email");
 			if(action == null) 
 				action = "produce";
 			if(timezone != null)
@@ -65,6 +66,9 @@ public abstract class ReportServer extends AuthenticatedServiceProvider {
 			} else if(action.equals("producestore")) {
 				String fileUid = produceAndStore(session, reportName, reportFilters);
 				response = new Payload(new DataMap("fileuid", fileUid));
+			} else if(action.equals("produceasync")) {
+				produceAsync(session, reportName, reportFilters, email);
+				response = new Payload(new DataMap("result", "ok"));
 			} else if(action.equals("list")) {
 				List<ReportInfo> reports = list(session, category);
 				DataList result = new DataList();
@@ -97,6 +101,8 @@ public abstract class ReportServer extends AuthenticatedServiceProvider {
 	protected abstract ProducedReport produce(Session session, String name, List<ReportFilter> filters) throws RedbackException;
 	
 	protected abstract String produceAndStore(Session session, String name, List<ReportFilter> filters) throws RedbackException;
+	
+	protected abstract void produceAsync(Session session, String name, List<ReportFilter> filters, String email) throws RedbackException;
 	
 	protected abstract List<ReportInfo> list(Session session, String category) throws RedbackException;
 	
