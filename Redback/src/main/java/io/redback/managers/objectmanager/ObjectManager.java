@@ -1236,13 +1236,17 @@ public class ObjectManager
 								RelatedObjectConfig roc = attributeConfig.getRelatedObjectConfig();
 								ObjectConfig relatedObjectConfig = getConfigIfCanRead(session, roc.getObjectName());
 								DataMap subFilter = generateDBFilterRecurring(session, relatedObjectConfig, objectFilterValueMap);
-								List<RedbackObject> list = listObjects(session, relatedObjectConfig.getName(), subFilter, null, null, false, 0, 1000);
 								DataList inList = new DataList();
-								for(int k = 0; k < list.size(); k++) {
-									RedbackObject resultObject = list.get(k);
-									Value resultObjectLinkValue = resultObject.get(roc.getLinkAttributeName());
-									inList.add(resultObjectLinkValue.getObject());
-								}
+								int page = 0;
+								List<RedbackObject> list;
+								do { // all related objects, a page at a time: one page of 1000 left out the rest without an error
+									list = listObjects(session, relatedObjectConfig.getName(), subFilter, null, null, false, page++, 1000);
+									for(int k = 0; k < list.size(); k++) {
+										RedbackObject resultObject = list.get(k);
+										Value resultObjectLinkValue = resultObject.get(roc.getLinkAttributeName());
+										inList.add(resultObjectLinkValue.getObject());
+									}
+								} while(list.size() == 1000);
 								dbFilterValue = new DataMap("$in", inList);
 							} else {
 								dbFilterValue = objectFilterValueMap;
