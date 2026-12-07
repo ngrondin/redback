@@ -49,6 +49,7 @@ public class RedbackUIServer extends UIServer
 	protected HashMap<String, Function> jspScripts;
 	protected ConfigCache<DataMap> viewConfigs;
 	protected ConfigCache<DataMap> menuConfigs;
+	protected ConfigCache<DataMap> scriptConfigs;
 	protected ConfigClient configClient;
 	protected DataClient dataClient;
 	protected String userUpdateChannel; 
@@ -77,6 +78,11 @@ public class RedbackUIServer extends UIServer
 				return KeyEscaper.escape(map);
 			}
 		});
+		scriptConfigs = new ConfigCache<DataMap>(configClient, "rbui", "script", 3600000, new ConfigCache.ConfigFactory<DataMap> () {
+			public DataMap createConfig(DataMap map) throws Exception {
+				return map;
+			}
+		});
 		userUpdateChannel = config.getString("userupdatechannel");
 		traceCollection = config.containsKey("tracecollection") ? new CollectionConfig(dataClient, config.getObject("tracecollection"), "rbt_trace") : null;
 		serviceMap = config.getObject("servicemap");
@@ -86,6 +92,7 @@ public class RedbackUIServer extends UIServer
 		super.configure();
 		viewConfigs.clear();
 		menuConfigs.clear();
+		scriptConfigs.clear();
 	}
 
 	protected HTML getAppClient(Session session, String name, String version) throws RedbackException
@@ -204,11 +211,14 @@ public class RedbackUIServer extends UIServer
 				ResolvedRights rights = getViewRights(session, viewConfig);
 				if(rights.read) {
 					StringBuilder onLoadBuilder = new StringBuilder();
+					DataList scripts = new DataList();
 					if(viewConfig.containsKey("onload"))
 						onLoadBuilder.append(viewConfig.getString("onload") + "\r\r");
+					addScript(scripts, viewConfig);
 					view.put("label", viewConfig.getString("label"));
-					view.put("content", getViewContent(session, viewConfig, params, rights, onLoadBuilder));	
+					view.put("content", getViewContent(session, viewConfig, params, rights, onLoadBuilder, scripts));	
 					view.put("onload", onLoadBuilder.toString());
+					view.put("scripts", scripts);
 					traceGetView(session, viewConfig);
 				} else {
 					view.put("error", "No access to view " + viewName);
@@ -222,21 +232,36 @@ public class RedbackUIServer extends UIServer
 	}
 	
 
-	protected DataList getViewContent(Session session, String viewName, DataMap params, ResolvedRights parentRights, StringBuilder onLoadBuilder) throws RedbackException 
+	protected DataList getViewContent(Session session, String viewName, DataMap params, ResolvedRights parentRights, StringBuilder onLoadBuilder, DataList scripts) throws RedbackException 
 	{
 		DataMap viewConfig = getViewConfig(session, viewName);
 		if(viewConfig != null) {
 			viewConfig = (DataMap)viewConfig.getCopy(); //This is to apply the paramters without changing the base config
 			if(viewConfig.containsKey("onload"))
 				onLoadBuilder.append(viewConfig.getString("onload") + "\r\r");
+			addScript(scripts, viewConfig);
 			applyParams(viewConfig, params);
 			ResolvedRights rights = getViewRights(session, viewConfig).and(parentRights);
-			return getViewContent(session, viewConfig, params, rights, onLoadBuilder);
+			return getViewContent(session, viewConfig, params, rights, onLoadBuilder, scripts);
 		} else { 
 			return new DataList();
 		}
 	}
 	
+	protected void addScript(DataList scripts, DataMap viewConfig) {
+		String script = viewConfig.getString("script");
+		if(script != null && !scripts.contains(script))
+			scripts.add(script);
+	}
+
+	/**
+	 * Serves a script config (category "script") as a javascript file, loaded by the client with a script tag.
+	 */
+	protected String getScript(Session session, String name) throws RedbackException {
+		DataMap scriptConfig = scriptConfigs.get(session, name);
+		return scriptConfig.getString("script");
+	}
+
 	protected DataMap getViewConfig(Session session, String name) throws RedbackException {
 		DataMap viewConfig = viewConfigs.get(session, name, false);
 		return viewConfig;
@@ -271,13 +296,13 @@ public class RedbackUIServer extends UIServer
 		return rights;
 	}
 
-	protected DataList getViewContent(Session session, DataMap viewConfig, DataMap params, ResolvedRights rights, StringBuilder onLoadBuilder) throws RedbackException 
+	protected DataList getViewContent(Session session, DataMap viewConfig, DataMap params, ResolvedRights rights, StringBuilder onLoadBuilder, DataList scripts) throws RedbackException 
 	{
 		DataList viewContent = new DataList();
 		DataList contentList = viewConfig.getList("content");
 		if(contentList != null) {
 			for(int i = 0; i < contentList.size(); i++) {
-				DataMap viewPart = generateViewPartFromComponentConfig(session, contentList.getObject(i), params, rights, onLoadBuilder); 
+				DataMap viewPart = generateViewPartFromComponentConfig(session, contentList.getObject(i), params, rights, onLoadBuilder, scripts); 
 				if(viewPart != null)
 					viewContent.add(viewPart);
 			}			
@@ -285,7 +310,7 @@ public class RedbackUIServer extends UIServer
 		return viewContent;
 	}
 
-	protected DataMap generateViewPartFromComponentConfig(Session session, DataMap componentConfig, DataMap params, ResolvedRights parentRights, StringBuilder onLoadBuilder) throws RedbackException
+	protected DataMap generateViewPartFromComponentConfig(Session session, DataMap componentConfig, DataMap params, ResolvedRights parentRights, StringBuilder onLoadBuilder, DataList scripts) throws RedbackException
 	{
 		String type = componentConfig.getString("type");
 		ResolvedRights rights = parentRights.copy();
@@ -319,12 +344,12 @@ public class RedbackUIServer extends UIServer
 					if(childType.equals("view")) {
 						DataMap newParams = (DataMap)params.getCopy();
 						if(childComponentConfig.containsKey("params")) newParams.merge(childComponentConfig.getObject("params"));
-						DataList childViewContent = getViewContent(session, childComponentConfig.getString("name"), newParams, rights, onLoadBuilder);
+						DataList childViewContent = getViewContent(session, childComponentConfig.getString("name"), newParams, rights, onLoadBuilder, scripts);
 						for(int j = 0; j < childViewContent.size(); j++)
 							viewPartContentList.add(childViewContent.getObject(j));
 						
 					} else {
-						DataMap childViewPart = generateViewPartFromComponentConfig(session, childComponentConfig, params, rights, onLoadBuilder);
+						DataMap childViewPart = generateViewPartFromComponentConfig(session, childComponentConfig, params, rights, onLoadBuilder, scripts);
 						if(childViewPart != null)
 							viewPartContentList.add(childViewPart);
 					}

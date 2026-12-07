@@ -42,6 +42,8 @@ export class NavigateService {
     private componentFactoryResolver:ComponentFactoryResolver,
   ) {
     window.redback.navigateTo = (event: NavigateEvent) => this.navigateTo(event);
+    //window.redback.defineScript = (name: string, factory: Function) => this.scriptResolvers[name]?.(factory);
+    Object.defineProperty(window, 'script', {get: () => window.redback.currentLoadedView?.script ?? {}, configurable: true});
     for(let key of Object.keys(componentRegistry)) {
       let componentClass = componentRegistry[key];
       let factory = this.componentFactoryResolver.resolveComponentFactory(componentClass);
@@ -133,6 +135,10 @@ export class NavigateService {
     let entry: LoadedView = this.viewCache[hash];
     if(entry == null) {
       entry = new LoadedView(viewName, viewConfig.label);
+      for(var scriptName of viewConfig.scripts) {
+        let url = this.apiService.getScriptUrl(scriptName);
+        entry.script[scriptName] = await import(/* webpackIgnore: true */ url);
+      }
       if(viewConfig['content'] != null) {
         for(let item of viewConfig['content']) {
           let context: any = {activator: entry};
@@ -142,6 +148,9 @@ export class NavigateService {
       if(viewConfig.onload != null) {
         Function(viewConfig.onload).call(window.redback);
       }
+      for(var modName in entry.script)
+        if(entry.script[modName].initialize != null)
+          entry.script[modName].initialize(entry);
       this.viewCache[hash] = entry;
     }
     return entry;

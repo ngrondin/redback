@@ -142,6 +142,10 @@ export class ApiService {
     return this.get(reqUrl);
   }
 
+  getScriptUrl(name: string): string {
+    return this.baseUrl + "/" + this.uiService + "/script/" + name;
+  }
+
  /********* Objects Service **********/  
 
   getObject(name: string, uid: string): Observable<any> {
