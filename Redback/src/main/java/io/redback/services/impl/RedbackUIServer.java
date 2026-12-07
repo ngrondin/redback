@@ -256,13 +256,10 @@ public class RedbackUIServer extends UIServer
 
 	/**
 	 * Serves a script config (category "script") as a javascript file, loaded by the client with a script tag.
-	 * - The script body runs inside a function, so what it declares stays private
-	 * - The object the body returns is what the view's expressions and events reach as "script"
-	 * - The client calls the function once per loaded view, so each view keeps its own variables
 	 */
 	protected String getScript(Session session, String name) throws RedbackException {
 		DataMap scriptConfig = scriptConfigs.get(session, name);
-		return "window.redback.defineScript(\"" + scriptConfig.getString("name") + "\", function() {\n" + scriptConfig.getString("script") + "\n});";
+		return scriptConfig.getString("script");
 	}
 
 	protected DataMap getViewConfig(Session session, String name) throws RedbackException {
