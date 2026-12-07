@@ -30,8 +30,6 @@ export class NavigateService {
   navigateObservers: Observer<NavigateEvent>[] = [];
   viewCache: any = {};
   factoryRegistry: any = {};
-  scriptLoads: {[name: string]: Promise<Function | undefined>} = {};
-  scriptResolvers: {[name: string]: (factory: Function) => void} = {};
 
 
   constructor(
@@ -44,7 +42,7 @@ export class NavigateService {
     private componentFactoryResolver:ComponentFactoryResolver,
   ) {
     window.redback.navigateTo = (event: NavigateEvent) => this.navigateTo(event);
-    window.redback.defineScript = (name: string, factory: Function) => this.scriptResolvers[name]?.(factory);
+    //window.redback.defineScript = (name: string, factory: Function) => this.scriptResolvers[name]?.(factory);
     Object.defineProperty(window, 'script', {get: () => window.redback.currentLoadedView?.script ?? {}, configurable: true});
     for(let key of Object.keys(componentRegistry)) {
       let componentClass = componentRegistry[key];
@@ -137,8 +135,10 @@ export class NavigateService {
     let entry: LoadedView = this.viewCache[hash];
     if(entry == null) {
       entry = new LoadedView(viewName, viewConfig.label);
-      entry.script = await this.buildViewScript(viewConfig.scripts);
-      window.redback.currentLoadedView = entry; //So expressions run while building, and the onload, see this view's script
+      for(var scriptName of viewConfig.scripts) {
+        let url = this.apiService.getScriptUrl(scriptName);
+        entry.script[scriptName] = await import(/* webpackIgnore: true */ url);
+      }
       if(viewConfig['content'] != null) {
         for(let item of viewConfig['content']) {
           let context: any = {activator: entry};
@@ -148,45 +148,12 @@ export class NavigateService {
       if(viewConfig.onload != null) {
         Function(viewConfig.onload).call(window.redback);
       }
+      for(var modName in entry.script)
+        if(entry.script[modName].initialize != null)
+          entry.script[modName].initialize(entry);
       this.viewCache[hash] = entry;
     }
     return entry;
-  }
-
-  /**
-   * Gives a view its own "script" object: each script is loaded once with a script tag (trusted by the CSP),
-   * then its function is called for this view, so the view gets its own copy of the script's variables.
-   * Expressions and events reach it as "script", which always points to the currently loaded view's object.
-   */
-  private async buildViewScript(names?: string[]): Promise<any> {
-    let script: any = {};
-    for(const name of names ?? []) {
-      let factory = await this.loadScript(name);
-      try {
-        let exported = factory?.call(window.redback);
-        if(exported != null) Object.defineProperties(script, Object.getOwnPropertyDescriptors(exported));
-      } catch(err) {
-        this.logService.error("NavService: Error running script " + name + " :" + err);
-      }
-    }
-    return script;
-  }
-
-  private loadScript(name: string): Promise<Function | undefined> {
-    if(this.scriptLoads[name] == null) {
-      this.scriptLoads[name] = new Promise((resolve) => {
-        this.scriptResolvers[name] = resolve;
-        let tag = document.createElement('script');
-        tag.src = this.apiService.getScriptUrl(name);
-        tag.onload = () => resolve(undefined); //Only used if the file did not define the script
-        tag.onerror = () => {
-          this.logService.error("NavService: Error loading script " + name);
-          resolve(undefined);
-        };
-        document.head.appendChild(tag);
-      });
-    }
-    return this.scriptLoads[name];
   }
 
   private async loadView(viewName: string): Promise<any> {
