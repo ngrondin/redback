@@ -1,7 +1,7 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DomSanitizer } from '@angular/platform-browser';
-import { RbDialogComponent } from 'app/rb-dialog/rb-dialog.component';
+import { RbActionDialogComponent } from 'app/rb-dialog/rb-actiondialog.component';
 import { ApiService } from 'app/services/api.service';
 
 @Component({
@@ -14,7 +14,7 @@ export class RbFileviewerComponent implements OnInit {
   zoom: boolean = false;
 
  constructor(
-    public dialogRef: MatDialogRef<RbDialogComponent>,
+    public dialogRef: MatDialogRef<RbActionDialogComponent>,
     private apiService: ApiService,
     private domSanitizer: DomSanitizer,
     @Inject(MAT_DIALOG_DATA) public data: any
@@ -43,11 +43,5 @@ export class RbFileviewerComponent implements OnInit {
   public download() {
     let url = this.apiService.baseUrl + '/' + this.apiService.fileService + '?fileuid=' + this.fileUid;
     window.open(url);
-    /*const downloadLink = document.createElement('a');
-    downloadLink.href = url;
-    downloadLink.download = 'example.txt';
-    document.body.appendChild(downloadLink);
-    downloadLink.click();
-    document.body.removeChild(downloadLink);*/
   }
 }

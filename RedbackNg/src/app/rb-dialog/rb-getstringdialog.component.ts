@@ -4,35 +4,40 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { DialogOption } from 'app/services/dialog.service';
 
 @Component({
-  selector: 'rb-dialog',
-  templateUrl: './rb-dialog.component.html',
+  selector: 'rb-getstringdialog',
+  templateUrl: './rb-getstringdialog.component.html',
   styleUrls: ['./rb-dialog.component.css']
 })
-export class RbDialogComponent implements OnInit {
+export class RbGetStringDialogComponent implements OnInit {
   text: string;
-  options: DialogOption[];
-  optionselected: boolean = false;
-
+  label: string;
+  value: string;
+  changed: boolean;
+  
   constructor(
-    public dialogRef: MatDialogRef<RbDialogComponent>,
+    public dialogRef: MatDialogRef<RbGetStringDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) { }
 
   ngOnInit(): void {
     this.text = this.data.text;
-    this.options = this.data.options;
+    this.label = this.data.label ?? '';
   }
 
   ngOnDestroy(): void {
-    if(this.optionselected == false && this.data.onclose != null) {
+    if(this.data.onclose != null) {
       this.data.onclose();
     }
   }
 
-  clickOption(option: DialogOption) {
-    this.optionselected = true;
+  clickOk() {
     this.dialogRef.close();
-    option.callback();
+    this.data.ok(this.value)
+  }
+
+  clickCancel() {
+    this.dialogRef.close();
+    this.data.cancel();
   }
 
 }

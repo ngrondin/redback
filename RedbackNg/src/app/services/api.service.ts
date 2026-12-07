@@ -370,30 +370,16 @@ export class ApiService {
     });
   }
 
-  /******* Domain *********/
-
-  /*listDomainFunctions(category: string): Observable<any> {
-    const req = {
-      action: 'listfunctions',
-      category: category
-    };
-    return this.requestService(this.domainService, req);
-  }
-
-  executeDomain(func: string, domain: string, param: any, timeout?: number) {
-    const req = {
-      action: 'execute',
-      name: func,
-      domain: domain,
-      param: param,
-    };
-    return this.requestService(this.domainService, req, timeout);
-  }*/
 
   /******* Reporting Service *********/
   
   listReports(category: string): Observable<any> {
     return this.http.get<any>(this.baseUrl + '/' + this.reportService + '?action=list&category=' + category, httpJSONOptions);
+  }
+
+  produceAsync(data: any): Observable<any> {
+    data.action = "produceasync";
+    return this.http.post<any>(this.baseUrl + '/' + this.reportService, data, httpOptions);  
   }
 
 
@@ -574,5 +560,3 @@ export class ApiService {
     });
   }
 }
-
- 

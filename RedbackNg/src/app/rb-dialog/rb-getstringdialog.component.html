@@ -1,0 +1,32 @@
+<div
+    class="rb-dialog-body">
+    {{text}}
+</div>
+<rb-string-input
+    [(value)]="value"
+    [size]="18"
+    [label]="label",
+    [showicon]="false"
+    (change)="changed = true">
+</rb-string-input>
+<div
+    class="rb-dialog-options">
+    <div
+        class="rb-dialog-option">
+        <rb-button
+            [label]="'Ok'"
+            [focus]="true"
+            [margin]="false"
+            (click)="clickOk()">
+        </rb-button>   
+    </div>
+    <div
+        class="rb-dialog-option">    
+        <rb-button
+            [label]="'Cancel'"
+            [focus]="false"
+            [margin]="false"
+            (click)="clickCancel()">
+        </rb-button>      
+    </div>
+</div>

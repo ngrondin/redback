@@ -31,12 +31,7 @@ export class RbReportlistComponent implements OnInit {
   }
 
   public launch(report: any) {
-    this.reportService.launchReport(report.name, report.domain, this.data.filterData);
-    /*if(this.data.selectedFilter != null) {
-      this.reportService.launchReport(report.name, report.domain, this.data.filterData);
-    } else if(this.data.allFilter != null) {
-      this.reportService.launchReport(report.name, report.domain, this.data.objectname, this.data.allFilter, this.data.search);
-    }*/
+    this.reportService.launchReport(report.name, report.domain, this.data.filterData, report.async);
     this.dialogRef.close();
   }
 

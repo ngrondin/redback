@@ -1,7 +1,8 @@
 
 import { Injectable, Injector } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { RbDialogComponent } from 'app/rb-dialog/rb-dialog.component';
+import { RbActionDialogComponent } from 'app/rb-dialog/rb-actiondialog.component';
+import { RbGetStringDialogComponent } from 'app/rb-dialog/rb-getstringdialog.component';
 import { Overlay } from 'ngx-toastr';
 
 type DialogCallbackFunction = () => void;
@@ -25,7 +26,7 @@ export class DialogService {
   ) { }
 
   public openDialog(text: string, options: DialogOption[], closecallback?: DialogCallbackFunction) {
-    let dialogRef = this.dialog.open(RbDialogComponent, {
+    let dialogRef = this.dialog.open(RbActionDialogComponent, {
       data: {
         text: text,
         options: options,
@@ -33,6 +34,21 @@ export class DialogService {
       },
       autoFocus: false,
       restoreFocus: false
+    });
+  }
+
+  public getStringInputDialog(text: string, label: string): Promise<string> {
+    return new Promise((resolve, reject) => { 
+      this.dialog.open(RbGetStringDialogComponent, {
+        data:{
+          text: text,
+          label: label,
+          ok: (value) =>  resolve(value),
+          cancel: () => reject()
+        },
+        autoFocus: false,
+        restoreFocus: false      
+      }) 
     });
   }
 

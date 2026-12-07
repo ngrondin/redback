@@ -2,7 +2,7 @@ import { Component, EventEmitter, HostListener, Inject, Output, VERSION } from '
 import { RbPopupComponent } from 'app/popups/rb-popup/rb-popup.component';
 import packageJson from '../../../package.json'; 
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { RbDialogComponent } from 'app/rb-dialog/rb-dialog.component';
+import { RbActionDialogComponent } from 'app/rb-dialog/rb-actiondialog.component';
 import { ClientWSService } from 'app/services/clientws.service';
 
 @Component({
@@ -15,7 +15,7 @@ export class RbAboutComponent  {
   @HostListener('click', ['$event']) backgroundClick($event) {this.close() }
 
   constructor(
-    public dialogRef: MatDialogRef<RbDialogComponent>,
+    public dialogRef: MatDialogRef<RbActionDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     public clientService: ClientWSService
   ) { }

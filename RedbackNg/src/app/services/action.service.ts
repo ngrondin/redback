@@ -158,7 +158,7 @@ export class ActionService {
       } else if(dataset.selectedObject != null) {
         data = {object: dataset.objectname, filter: {uid:dataset.selectedObject.uid}, uid: dataset.selectedObject.uid};
       }
-      this.reportService.launchReport(reportName, null, data);
+      this.reportService.launchReport(reportName, null, data, false);
       observer.next(null);
       observer.complete();
     });
@@ -167,7 +167,7 @@ export class ActionService {
   public reportAll(reportName: string, dataset: RbDatasetComponent) : Observable<null> {
     return new Observable((observer) => {
       let filterData = {object: dataset.objectname, filter: dataset.resolvedFilter, search: dataset.resolvedSearch, sort: dataset.resolvedSort};
-      this.reportService.launchReport(reportName, null, filterData);
+      this.reportService.launchReport(reportName, null, filterData, false);
       observer.next(null);
       observer.complete();
     });

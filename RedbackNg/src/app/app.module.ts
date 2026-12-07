@@ -115,7 +115,6 @@ import { RbStringInputComponent } from './inputs/rb-string-input/rb-string-input
 import { RbNumberInputComponent } from './inputs/rb-number-input/rb-number-input.component';
 import { RbViewHeaderComponent } from './rb-view-header/rb-view-header.component';
 import { DragService } from './services/drag.service';
-import { RbDialogComponent } from './rb-dialog/rb-dialog.component';
 import { RbTileComponent } from './rb-tile/rb-tile.component';
 import { RbTimesliderComponent } from './rb-timeslider/rb-timeslider.component';
 import { RbNumberTilesComponent } from './graphs/rb-number-tiles/rb-number-tiles.component';
@@ -177,6 +176,8 @@ import { RbInlineInputComponent } from './inputs/rb-inline-input/rb-inline-input
 import { RbTextConsoleComponent } from './rb-text-console/rb-text-console.component';
 import { RbRowViewContainerDirective } from './utils/rowviewcontainer/rb-rowviewcontainer.directive';
 import { RbMultilist4Component } from './rb-multilist4/rb-multilist4.component';
+import { RbActionDialogComponent } from './rb-dialog/rb-actiondialog.component';
+import { RbGetStringDialogComponent } from './rb-dialog/rb-getstringdialog.component';
 
 
 export function createCompiler(compilerFactory: CompilerFactory) {
@@ -300,7 +301,8 @@ window.redback = window.redback || {};
         RbCalendarComponent,
         RbPopupHardlistComponent,
         RbViewHeaderComponent,
-        RbDialogComponent,
+        RbActionDialogComponent,
+        RbGetStringDialogComponent,
         RbTileComponent,
         RbTimesliderComponent,
         RbNumberTilesComponent,
