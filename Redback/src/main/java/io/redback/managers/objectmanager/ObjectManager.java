@@ -3,9 +3,9 @@ package io.redback.managers.objectmanager;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -953,9 +953,9 @@ public class ObjectManager
 			session.getTxStore().clear("callqueue");
 			
 			int i = 0;
-			Set<RedbackObject> objectList = new HashSet<RedbackObject>();
-			Set<RedbackObject> updatedList = new HashSet<RedbackObject>();
-			Set<RedbackObject> deletedList = new HashSet<RedbackObject>();
+			Set<RedbackObject> objectList = new LinkedHashSet<RedbackObject>();
+			Set<RedbackObject> updatedList = new LinkedHashSet<RedbackObject>();
+			Set<RedbackObject> deletedList = new LinkedHashSet<RedbackObject>();
 			List<DataTransaction> dbtxs = new ArrayList<DataTransaction>();
 			List<Object> txList = session.getTxStore().getAll("object");
 			while(i < txList.size()) { //This is so the list can grow as onSaves are being done (creation of new objects onSave)

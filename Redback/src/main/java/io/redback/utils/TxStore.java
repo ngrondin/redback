@@ -48,6 +48,6 @@ public class TxStore<T> {
 	
 	public void clear(String cat) {
 		if(all.containsKey(cat)) all.remove(cat);
-		if(map.containsKey(cat)) map.remove(cat);		map.clear();
+		if(map.containsKey(cat)) map.remove(cat);
 	}
 }
