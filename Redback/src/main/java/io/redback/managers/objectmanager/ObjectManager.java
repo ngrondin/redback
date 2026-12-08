@@ -74,6 +74,7 @@ import io.redback.utils.stream.DataStream;
 import io.redback.utils.stream.converters.Converter;
 import io.redback.utils.stream.pipelines.ConverterStreamPipeline;
 import io.redback.utils.stream.pipelines.MultiStreamPipeline;
+import io.redback.utils.stream.source.GeneratorStreamSource;
 import io.redback.utils.stream.source.StaticStreamSource;
 
 public class ObjectManager
@@ -335,7 +336,7 @@ public class ObjectManager
 				}
 			}
 		} catch(Exception e) {
-			Logger.severe("rb.object.loadinclude", e);
+			Logger.severe("rb.objects.loadinclude", e);
 		}			
 	}
 	
@@ -346,10 +347,10 @@ public class ObjectManager
 				DataMap result = settingsCollection.getData(new DataMap());
 				DataList resultList = result.getList("result");
 				settings.load(resultList);
-				Logger.info("rb.object.loadsettings");				
+				Logger.info("rb.objects.loadsettings");				
 			}
 		} catch(Exception e) {
-			Logger.severe("rb.object.loadsettings", e);
+			Logger.severe("rb.objects.loadsettings", e);
 		}	
 	}
 	
@@ -390,9 +391,9 @@ public class ObjectManager
 					hookList.add(hook);					
 				}
 			}
-			Logger.info("rb.object.loadhooks " + hooks.size());
+			Logger.info("rb.objects.loadhooks " + hooks.size());
 		} catch(Exception e) {
-			Logger.severe("rb.object.loadscripthooks", e);
+			Logger.severe("rb.objects.loadscripthooks", e);
 		}
 	}
 	
@@ -551,14 +552,22 @@ public class ObjectManager
 				public RedbackObject convert(DataMap data) throws DataException, RedbackException {
 					return convertDBDataToObjectIfStillApplies(session, objectConfig, filter, data, addToSession);
 				}});
-			if(objectConfig.isPersistent()) 
-			{
+			if(objectConfig.isPersistent()) {
 				DataMap dbFilter = generateDBFilter(session, objectConfig, objectFilter);
 				DataMap dbSort = generateDBSort(session, objectConfig, sort);
 				dataClient.streamData(objectConfig.getCollection(), dbFilter, dbSort, chunkSize, advance, csp.getSourceDataStream());
 			} else { // Non persistent objects
-				DataList dbResultList = generateNonPersistentObjectData(session, objectConfig, filter, searchText, sort, 0, 5000);
-				new StaticStreamSource<DataMap>(csp.getSourceDataStream(), convertDataListToList(dbResultList));
+				new GeneratorStreamSource<DataMap>(csp.getSourceDataStream(), new GeneratorStreamSource.Generator<DataMap>() {
+					public List<DataMap> generate() {
+						try {
+							DataList dbResultList = generateNonPersistentObjectData(session, objectConfig, filter, searchText, sort, 0, 5000);
+							return convertDataListToList(dbResultList);
+						} catch(Exception e) {
+							Logger.severe("rb.objects.streamobjects", e);
+							return null;
+						}
+					}
+				}).start();
 			}
 		}
 		catch(Exception e)
@@ -611,7 +620,7 @@ public class ObjectManager
 					object.put(attributeName, new Value(value));
 			}
 			session.popScriptLevel();
-			Logger.fine("rb.object.create", new DataMap("object", object.getObjectConfig().getName(), "uid", object.getUID().getString()));
+			Logger.fine("rb.objects.create", new DataMap("object", object.getObjectConfig().getName(), "uid", object.getUID().getString()));
 		}
 		return object;				
 	}
@@ -920,7 +929,7 @@ public class ObjectManager
 						DataMap param = new DataMap("objectname", objectname, "uid", uid);
 						executeFunction(session, hook.scriptName, param);
 					} catch(Exception e) {
-						Logger.userError("rb.objectmanager.executesavehook", "Error executing script hooks on save of attribute '" + hook.field + "'", e);
+						Logger.userError("rb.objects.executesavehook", "Error executing script hooks on save of attribute '" + hook.field + "'", e);
 					}						
 				}
 			}
@@ -1038,7 +1047,7 @@ public class ObjectManager
 								DataMap param = new DataMap("objectname", objectName, "uid", obj.getUID().getString());
 								executeFunction(session, hook.scriptName, param);
 							} catch(Exception e) {
-								Logger.userError("rb.objectmanager.executesavehook", "Error executing script hooks on save of attribute '" + hook.field + "'", e);
+								Logger.userError("rb.objects.executesavehook", "Error executing script hooks on save of attribute '" + hook.field + "'", e);
 							}
 						}
 					}
@@ -1051,7 +1060,7 @@ public class ObjectManager
 			try {
 				executeFunction(session, hook.scriptName, param);
 			} catch(Exception e) {
-				Logger.userError("rb.objectmanager.executesavehook", "Error executing script hooks on save of attribute '" + hook.field + "'", e);
+				Logger.userError("rb.objects.executesavehook", "Error executing script hooks on save of attribute '" + hook.field + "'", e);
 			}
 		}
 	}
@@ -1451,7 +1460,7 @@ public class ObjectManager
 			}
 			catch(Exception e) 
 			{
-				Logger.severe("rb.object.signal.error", e);
+				Logger.severe("rb.objects.signal.error", e);
 			}
 		}		
 	}
