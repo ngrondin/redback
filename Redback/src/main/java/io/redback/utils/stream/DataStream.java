@@ -1,5 +1,7 @@
 package io.redback.utils.stream;
 
+import io.redback.exceptions.RedbackException;
+
 public abstract class DataStream<TYPE> {
 	protected DataStreamNextHandler nextHandler = null;
 	protected Object waitLock = new Object();
@@ -34,6 +36,11 @@ public abstract class DataStream<TYPE> {
 		completed();
 	}
 	
+	public void sendError(RedbackException e) {
+		_isComplete = true;
+		failed(e);
+	}
+	
 	public void requestNext() {
 		if(nextHandler != null) {
 			nextHandler.sendNext();
@@ -52,6 +59,8 @@ public abstract class DataStream<TYPE> {
 	}
 	
 	protected abstract void received(TYPE data);
+	
+	protected abstract void failed(RedbackException e);
 	
 	protected abstract void completed();
 }

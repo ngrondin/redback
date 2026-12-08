@@ -74,7 +74,6 @@ import io.redback.utils.stream.DataStream;
 import io.redback.utils.stream.converters.Converter;
 import io.redback.utils.stream.pipelines.ConverterStreamPipeline;
 import io.redback.utils.stream.pipelines.MultiStreamPipeline;
-import io.redback.utils.stream.source.GeneratorStreamSource;
 import io.redback.utils.stream.source.StaticStreamSource;
 
 public class ObjectManager
@@ -543,37 +542,33 @@ public class ObjectManager
 	public void streamObjects(Session session, String objectName, DataMap filter, String searchText, DataMap sort, int chunkSize, int advance, boolean addToSession, DataStream<RedbackObject> objectStream) throws RedbackException 
 	{
 		ObjectConfig objectConfig = getConfigIfCanRead(session, objectName);
-		try
-		{
-			DataMap objectFilter = generateObjectFilter(session, objectName, filter, searchText);
-			MultiStreamPipeline<RedbackObject> msp = new MultiStreamPipeline<RedbackObject>(objectStream, 2);
-			new StaticStreamSource<RedbackObject>(msp.getSourceDataStream(0), getNewOrUpdatedObjects(session, objectConfig, filter));
-			ConverterStreamPipeline<RedbackObject, DataMap> csp = new ConverterStreamPipeline<RedbackObject, DataMap>(msp.getSourceDataStream(1), new Converter<RedbackObject, DataMap>() {
-				public RedbackObject convert(DataMap data) throws DataException, RedbackException {
-					return convertDBDataToObjectIfStillApplies(session, objectConfig, filter, data, addToSession);
-				}});
-			if(objectConfig.isPersistent()) {
-				DataMap dbFilter = generateDBFilter(session, objectConfig, objectFilter);
-				DataMap dbSort = generateDBSort(session, objectConfig, sort);
-				dataClient.streamData(objectConfig.getCollection(), dbFilter, dbSort, chunkSize, advance, csp.getSourceDataStream());
-			} else { // Non persistent objects
-				new GeneratorStreamSource<DataMap>(csp.getSourceDataStream(), new GeneratorStreamSource.Generator<DataMap>() {
-					public List<DataMap> generate() {
-						try {
-							DataList dbResultList = generateNonPersistentObjectData(session, objectConfig, filter, searchText, sort, 0, 5000);
-							return convertDataListToList(dbResultList);
-						} catch(Exception e) {
-							Logger.severe("rb.objects.streamobjects", e);
-							return null;
-						}
-					}
-				}).start();
+		firebus.runAdhoc(new Runnable() {
+			public void run() {
+				try
+				{
+					DataMap objectFilter = generateObjectFilter(session, objectName, filter, searchText);
+					MultiStreamPipeline<RedbackObject> msp = new MultiStreamPipeline<RedbackObject>(objectStream, 2);
+					new StaticStreamSource<RedbackObject>(msp.getSourceDataStream(0), getNewOrUpdatedObjects(session, objectConfig, filter));
+					ConverterStreamPipeline<RedbackObject, DataMap> csp = new ConverterStreamPipeline<RedbackObject, DataMap>(msp.getSourceDataStream(1), new Converter<RedbackObject, DataMap>() {
+						public RedbackObject convert(DataMap data) throws DataException, RedbackException {
+							return convertDBDataToObjectIfStillApplies(session, objectConfig, filter, data, addToSession);
+						}});
+					if(objectConfig.isPersistent()) {
+						DataMap dbFilter = generateDBFilter(session, objectConfig, objectFilter);
+						DataMap dbSort = generateDBSort(session, objectConfig, sort);
+						dataClient.streamData(objectConfig.getCollection(), dbFilter, dbSort, chunkSize, advance, csp.getSourceDataStream());
+					} else { // Non persistent objects
+						DataList dbResultList = generateNonPersistentObjectData(session, objectConfig, filter, searchText, sort, 0, 5000);
+						new StaticStreamSource<DataMap>(csp.getSourceDataStream(), convertDataListToList(dbResultList));
+					}					
+				}
+				catch(Exception e)
+				{
+					Logger.severe("rb.objects.stream", e);
+					objectStream.sendError(new RedbackException("Error getting object list", e));
+				}
 			}
-		}
-		catch(Exception e)
-		{
-			throw new RedbackException("Error getting object list", e);
-		}
+		});
 	}
 	
 	public List<RedbackObject> listRelatedObjects(Session session, String objectName, String uid, String attributeName, DataMap filterData, String searchText, DataMap sort, boolean addRelated) throws RedbackException

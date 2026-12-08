@@ -57,6 +57,19 @@ public class ChunkProcessingDataStream<T> extends DataStream<T> {
 		}
 	}
 	
+	protected void failed(RedbackException excep) {
+		try {
+			processException = excep;
+			synchronized(this) {
+				complete = true;
+				this.notify();
+			}
+		} catch(Exception e) {
+			Logger.severe("Error failing data stream processing", e);
+		}
+	}
+
+	
 	public void waitUntilDone() throws RedbackException {
 		try {
 			synchronized(this) {
@@ -70,5 +83,6 @@ public class ChunkProcessingDataStream<T> extends DataStream<T> {
 			throw new RedbackException("Error processing stream data", e);
 		}
 	}
+
 
 }

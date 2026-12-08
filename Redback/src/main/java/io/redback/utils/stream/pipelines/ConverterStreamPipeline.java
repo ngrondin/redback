@@ -1,6 +1,7 @@
 package io.redback.utils.stream.pipelines;
 
 import io.firebus.logging.Logger;
+import io.redback.exceptions.RedbackException;
 import io.redback.utils.stream.DataStream;
 import io.redback.utils.stream.DataStreamNextHandler;
 import io.redback.utils.stream.converters.Converter;
@@ -29,6 +30,10 @@ public class ConverterStreamPipeline<TARGET, SOURCE> implements DataStreamNextHa
 
 			protected void completed() {
 				targetStream.complete();
+			}
+			
+			protected void failed(RedbackException e) {
+				targetStream.sendError(e);
 			}
 		};
 		targetStream.setNextHandler(this);

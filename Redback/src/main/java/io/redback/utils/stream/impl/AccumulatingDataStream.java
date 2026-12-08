@@ -12,7 +12,7 @@ public class AccumulatingDataStream<T> extends DataStream<T> {
 	protected List<T> list = new ArrayList<T>();
 	protected int max;
 	protected boolean complete = false;
-	protected boolean overflow = false;
+	protected RedbackException exception;
 	
 	public AccumulatingDataStream(int m) {
 		max = m;
@@ -24,7 +24,7 @@ public class AccumulatingDataStream<T> extends DataStream<T> {
 				list.add(item);
 			} else {
 				synchronized(this) {
-					overflow = true;
+					exception = new RedbackException("AccumulatingDataStream Overflow");
 					this.notify();
 				}
 			}
@@ -42,15 +42,27 @@ public class AccumulatingDataStream<T> extends DataStream<T> {
 			Logger.severe("Error completing data stream accumulation", e);
 		}
 	}
+
+	protected void failed(RedbackException excep) {
+		try {
+			synchronized(this) {
+				exception = excep;
+				complete = true;
+				this.notify();
+			}
+		} catch(Exception e) {
+			Logger.severe("Error failing data stream accumulation", e);
+		}
+	}
 	
 	public List<T> getList() throws RedbackException {
 		try {
 			synchronized(this) {
-				while(!complete && !overflow) {
+				while(!complete && exception == null) {
 					this.wait(15000);									
 				}
-				if(overflow) 
-					throw new RedbackException("AccumulatingDataStream Overflow");
+				if(exception != null) 
+					throw exception;
 			}
 			return list;
 		} catch(Exception e) {

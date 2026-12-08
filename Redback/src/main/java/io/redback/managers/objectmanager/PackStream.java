@@ -5,6 +5,7 @@ import java.util.List;
 
 import io.firebus.data.DataMap;
 import io.firebus.logging.Logger;
+import io.redback.exceptions.RedbackException;
 import io.redback.security.Session;
 import io.redback.utils.stream.DataStream;
 import io.redback.utils.stream.DataStreamNextHandler;
@@ -58,6 +59,10 @@ public class PackStream extends DataStream<RedbackObject> implements DataStreamN
 		createNextStream();
 	}
 	
+	protected void failed(RedbackException e) {
+		upStream.sendError(e);	
+	}
+
 	protected void createNextStream() {
 		try {
 			if(phase == 1 && i < queries.size()) {
@@ -74,4 +79,5 @@ public class PackStream extends DataStream<RedbackObject> implements DataStreamN
 	public void start() {
 		sendNext();
 	}
+
 }

@@ -8,6 +8,7 @@ import io.firebus.StreamEndpoint;
 import io.firebus.exceptions.FunctionErrorException;
 import io.firebus.interfaces.StreamHandler;
 import io.firebus.logging.Logger;
+import io.redback.exceptions.RedbackException;
 import io.redback.utils.stream.DataStream;
 import io.redback.utils.stream.converters.SendingConverter;
 
@@ -36,6 +37,10 @@ public class SendingStreamPipeline<T> implements StreamHandler {
 			protected void completed() {
 				streamComplete = true;
 				determineAction();
+			}
+			
+			protected void failed(RedbackException e) {
+				sep.error(new FunctionErrorException("Sending Stream Error", e));
 			}
 		};
 		sep.setHandler(this);
@@ -83,7 +88,7 @@ public class SendingStreamPipeline<T> implements StreamHandler {
 	}
 	
 	public void streamError(FunctionErrorException error) {
-		
+		dataStream.sendError(new RedbackException("Sending Stream Error",error));
 	}
 	
 	public DataStream<T> getDataStream() {

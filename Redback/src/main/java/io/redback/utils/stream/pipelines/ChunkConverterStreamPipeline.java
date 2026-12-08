@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.firebus.logging.Logger;
+import io.redback.exceptions.RedbackException;
 import io.redback.utils.stream.DataStream;
 import io.redback.utils.stream.DataStreamNextHandler;
 import io.redback.utils.stream.converters.ChunkConverter;
@@ -36,6 +37,10 @@ public class ChunkConverterStreamPipeline<TARGET, SOURCE> implements DataStreamN
 			protected void completed() {
 				sourceStreamComplete = true;
 				convertOrRequestNext();
+			}
+
+			protected void failed(RedbackException e) {
+				targetStream.sendError(e);
 			}
 		};
 		
