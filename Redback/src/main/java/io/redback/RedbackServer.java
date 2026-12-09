@@ -55,6 +55,8 @@ public class RedbackServer
 			firebus.setServiceThreadCount(config.getNumber("servicethreads").intValue(), config.getNumber("servicethreads").intValue() * 2);
 		if(config.containsKey("streamthreads"))
 			firebus.setStreamThreadCount(config.getNumber("streamthreads").intValue(), config.getNumber("streamthreads").intValue() * 2);
+		if(config.containsKey("adhocthreads"))
+			firebus.setAdHocThreadCount(config.getNumber("adhocthreads").intValue(), config.getNumber("adhocthreads").intValue() * 2);
 		if(config.containsKey("messagethreads"))
 			firebus.setMessagingThreadCount(config.getNumber("messagethreads").intValue(), config.getNumber("messagethreads").intValue() * 2);
 		

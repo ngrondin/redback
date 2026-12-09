@@ -101,18 +101,10 @@ public class ClientManager extends Thread {
 			clientHandlers.add(ch);
 		}
 		if(userCollection != null && dataClient != null) {
-			firebus.runAdhoc(new Runnable() {
-				public void run() {
-					try {
-						DataMap key = new DataMap("_id", session.getUserProfile().getUsername());
-						DataMap data = new DataMap();
-						data.put("lastlogin", new Date());
-						dataClient.putData(userCollection.getName(), userCollection.convertObjectToSpecific(key), userCollection.convertObjectToSpecific(data));
-					} catch(Exception e) {
-						Logger.severe("rb.client.data", e);
-					}
-				}				
-			});
+			DataMap key = new DataMap("_id", session.getUserProfile().getUsername());
+			DataMap data = new DataMap();
+			data.put("lastlogin", new Date());
+			dataClient.putData(userCollection.getName(), userCollection.convertObjectToSpecific(key), userCollection.convertObjectToSpecific(data));
 		}
 		return new Payload();
 	}
