@@ -88,6 +88,10 @@ export class FilterItemConstruct {
       }
     }
 
+    public get isEmptySelection() : boolean {
+      return (this.config.type == 'multiselect' || this.config.type == 'relatedmultiselect') && this.val1.length == 0;
+    }
+
     public getFilterValue() : any {
       if(this.config.type == 'string') {
         if(this.val1 == null) {

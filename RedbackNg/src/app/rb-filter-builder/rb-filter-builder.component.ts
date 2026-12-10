@@ -41,6 +41,8 @@ export class RbFilterBuilderComponent implements OnInit {
   editingEntry?: SavedEntry;
   uniongroupsMode: boolean = false;
   sentence: string = null;
+  criteriaFilter: any = null; //Only what the user built, without the keys the screen put in the filter
+  screenFilter: any = {}; //Keys the screen put in the filter (date window, lanes), kept when a saved filter is applied
 
   datechoice: any = [
     { value: "lasthour", display: "Last Hour"},
@@ -80,6 +82,7 @@ export class RbFilterBuilderComponent implements OnInit {
 
   ngOnInit() {
     this.decompile();
+    if(this.filterGroupConstructs.length == 1) this.screenFilter = {...this.filterGroupConstructs[0].residual};
     if(this.canSave) {
       this.userPref = this.userprefService.getCurrentViewUISwitch('dataset', this.dataset.getId());
       if(this.userPref != null && this.userPref.saved != null) {
@@ -239,7 +242,7 @@ export class RbFilterBuilderComponent implements OnInit {
     if(this.editingEntry != null) {
       this.compile();
       this.editingEntry.name = this.editingEntry.name ?? "Unnamed";
-      this.editingEntry.filter = this.filter;
+      this.editingEntry.filter = this.criteriaFilter;
       this.editingEntry.sort = this.sort;
       if(!this.savedEntries.includes(this.editingEntry)) {
         this.savedEntries.push(this.editingEntry);
@@ -272,7 +275,7 @@ export class RbFilterBuilderComponent implements OnInit {
   }
 
   clickSavedEntry(entry: SavedEntry) {
-    this.done.emit({filter: entry.filter, sort: entry.sort});
+    this.done.emit({filter: {...this.screenFilter, ...entry.filter}, sort: entry.sort});
   }
 
   clickEditSavedEntry(entry: SavedEntry) {
@@ -348,19 +351,28 @@ export class RbFilterBuilderComponent implements OnInit {
 
   compile() {
     let orList = [];
+    let criteriaList = [];
     let sentenceList = [];
     for(var group of this.filterGroupConstructs) {
       let flt = group.residual;
+      let criteria = {};
       let sentenceSubList = []
       for(let fic of group.items) {
+        if(fic.isEmptySelection) { //Nothing ticked would match no record
+          delete flt[fic.config.attribute];
+          continue;
+        }
         flt[fic.config.attribute] = fic.getFilterValue();
+        criteria[fic.config.attribute] = flt[fic.config.attribute];
         let sentence = fic.getSentence();
         if(sentence != null) sentenceSubList.push(fic.getSentence())
       }
       orList.push(flt);
+      criteriaList.push(criteria);
       if(sentenceSubList.length > 0) sentenceList.push(sentenceSubList.join(' and '));
     }
     this.filter = orList.length > 1 ? {$or: orList} : orList.length == 1 ? orList[0] : null;
+    this.criteriaFilter = criteriaList.length > 1 ? {$or: criteriaList} : criteriaList.length == 1 ? criteriaList[0] : null;
     this.sentence = sentenceList.length > 1 ? sentenceList.join(' OR ') : sentenceList[0];
 
     if(this.sortConstructs.length > 0) {
