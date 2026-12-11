@@ -372,7 +372,7 @@
                 [label]="'Create Menu Link'">
             </rb-button>
             <rb-button
-                *ngIf="isEditingEntry && editingEntry.name != null"
+                *ngIf="isEditingEntry"
                 (click)="clickOk()"
                 [label]="'Ok'">
             </rb-button>

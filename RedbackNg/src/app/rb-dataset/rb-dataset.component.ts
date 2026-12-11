@@ -84,8 +84,8 @@ export class RbDatasetComponent extends RbSetComponent /*implements RbSearchTarg
     if(this.datasetgroup != null) {
       this.datasetgroup.register((this.id || this.name || this.objectname), this);
     }
-    let pref = this.id != null ? this.userprefService.getCurrentViewUISwitch('dataset', this.id) : null;
-    if(pref != null) {
+    let pref = this.userprefService.getCurrentViewUISwitch('dataset', this.getId());
+    if(pref?.saved != null) {
       let def = pref.saved.find(s => s.default == true);
       if(def != null) {
         this.defaultUserFilter = this.filterService.removePrefixDollarSign(def.filter);
