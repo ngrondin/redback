@@ -36,6 +36,22 @@ public class ReportClient extends Client {
 		}
 	}
 
+	public byte[] produceAsync(Session session, String domain, String name, DataMap filter, String email) throws RedbackException {
+		try {
+			DataMap req = new DataMap();
+			req.put("action", "produceasync");
+			if(domain != null)
+				req.put("domain", domain);
+			req.put("report", name);
+			req.put("filter", filter);
+			req.put("email", email);
+			Payload resp = requestPayload(session, new Payload(req));
+			return resp.getBytes();
+		} catch(Exception e) {
+			throw new RedbackException("Error producing report", e);
+		}
+	}
+	
 	public String produceAndStore(Session session, String name, DataMap filter) throws RedbackException {
 		return produceAndStore(session, null, name, filter);
 	}

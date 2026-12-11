@@ -40,7 +40,7 @@ export class RbTextComponent extends RbDataObserverComponent {
 
   get rbObject() : RbObject {
     if(this.dataset != null) {
-        return this.dataset.selectedObject;
+        return this.targetDataset.selectedObject;
     } else {
         return this._rbObject;
     }

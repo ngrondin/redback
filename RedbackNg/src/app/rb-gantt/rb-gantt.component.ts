@@ -550,7 +550,7 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
   public clearSelection() {
     for(var cfg of this.seriesConfigs) {
       let dataset = this.getDatasetForConfig(cfg);
-      dataset?.clearSelection();
+      dataset?.clearSelection(this);
     }
   }
 

@@ -250,7 +250,6 @@ export class RbList4Component extends RbDataObserverComponent {
   }
 
   scrollToObject(object: RbObject) {
-    console.log("List " + this.id + " scrolling to " + object.objectname + "." + object.uid);
     let item = this.enhancedList.find(i => i.object == object);
     if(item != null) {
       let index = this.enhancedList.indexOf(item);

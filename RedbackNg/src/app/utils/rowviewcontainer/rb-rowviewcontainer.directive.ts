@@ -8,6 +8,6 @@ export class RbRowViewContainerDirective {
   @Input('rb-row-view-container-for') object: any;
   
   constructor(public viewContainerRef: ViewContainerRef) {
-    console.log("Registered row view")
+
   }
 }

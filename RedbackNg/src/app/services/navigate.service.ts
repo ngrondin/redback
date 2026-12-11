@@ -115,6 +115,9 @@ export class NavigateService {
       window.redback.currentLoadedView = entry;
       this.userprefService.setCurrentView(viewName); //Some comp inits will use this service, so it needs to be update first
       this.modalService.setCurrentView(viewName);
+      for(var modName in entry.script)
+        if(entry.script[modName].initialize != null)
+          entry.script[modName].initialize(entry);
       viewLoader.attachNewLoadedView(entry);
       await sleep(1); //This is to make sure the components are fully attached and initiated
       if(datatargets != null) entry.filterSortDataSets(datatargets);
@@ -148,9 +151,6 @@ export class NavigateService {
       if(viewConfig.onload != null) {
         Function(viewConfig.onload).call(window.redback);
       }
-      for(var modName in entry.script)
-        if(entry.script[modName].initialize != null)
-          entry.script[modName].initialize(entry);
       this.viewCache[hash] = entry;
     }
     return entry;

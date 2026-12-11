@@ -384,13 +384,6 @@ export class RbDatasetComponent extends RbSetComponent /*implements RbSearchTarg
     }
   }
 
-  public selectByFilter(filter: any) {
-    this._selectedObjects = [];
-    for(var o of this._list) {
-      if(this.filterService.applies(filter, o)) this.addOneToSelection(o);
-    }
-  }
-
   public select(object: RbObject, source?: any) {
     this._selectedObjects = [object];
     this.publishEvent('select', object, source);
@@ -418,10 +411,30 @@ export class RbDatasetComponent extends RbSetComponent /*implements RbSearchTarg
     }
   }
 
-  public clearSelection() {
+  public selectByFilter(filter: any, source?: any) {
+    this._selectedObjects = [];
+    for(var object of this._list) {
+      if(this.filterService.applies(filter, object)) {
+        this._selectedObjects.push(object);
+      }
+      this.publishEvent('select', this._selectedObjects[0], source);
+    }
+  }
+
+  public selectMany(objects: RbObject[], source?: any) {
+    this._selectedObjects = [];
+    for(var object of objects) {
+      if(this.contains(object)) {
+        this._selectedObjects.push(object);
+      }
+      this.publishEvent('select', this._selectedObjects[0], source);
+    }
+  }
+
+  public clearSelection(source?: any) {
     if (this._selectedObjects.length > 0) {
       this._selectedObjects = [];
-      this.publishEvent('select');
+      this.publishEvent('select', null, source);
     }
   }
 

@@ -43,6 +43,20 @@ public class ReportClientJSWrapper extends ObjectJSWrapper {
 					return base64;
 				}
 			};
+		} else if(key.equals("produceAsync")) {
+			return new CallableJSWrapper() {
+				public Object call(Object... arguments) throws RedbackException {
+					String domain = arguments.length == 4 ? (String)arguments[0] : null; 
+					String name = arguments.length == 4 ? (String)arguments[1] : (String)arguments[0];
+					DataMap filter = (DataMap)(arguments.length == 4 ? arguments[2] : arguments[1]);
+					String email = arguments.length == 4 ? (String)arguments[3] : (String)arguments[2];
+					if(domainLock != null && domain != null)
+						domain = domainLock;
+					byte[] bytes = reportClient.produceAsync(session, domain, name, filter, email);
+					String base64 = Base64.getEncoder().encodeToString(bytes);
+					return base64;
+				}
+			};			
 		} else if(key.equals("produceAndStore")) {
 			return new CallableJSWrapper() {
 				public Object call(Object... arguments) throws RedbackException {

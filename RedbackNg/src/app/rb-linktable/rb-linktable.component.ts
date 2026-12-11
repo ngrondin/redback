@@ -76,7 +76,7 @@ export class RbLinktableComponent extends RbDataObserverComponent {
   }
 
   get prefName() : string | null {
-    return this.id ?? this.dataset?.getId() ?? null;
+    return this.id ?? this.targetDataset?.getId() ?? null;
   }
 
   get userPref() : any {
@@ -102,7 +102,7 @@ export class RbLinktableComponent extends RbDataObserverComponent {
       let grpKey: string = "_";
       if(this.group != null) {
         if(this.group.expression != null) {
-          grpKey = this.group.expression(object, undefined, this.dataset);
+          grpKey = this.group.expression(object, undefined, this.targetDataset);
         } else if(this.group.attribute != null) {
           grpKey = object.get(this.group.attribute);
         }
@@ -117,7 +117,7 @@ export class RbLinktableComponent extends RbDataObserverComponent {
           let loading = false;
           if (cfg.expression != null) {
             try {
-              val = cfg.expression(object, null, this.dataset);
+              val = cfg.expression(object, null, this.targetDataset);
             } catch (err) { }
           } else if(cfg.attribute != null) {
             val = object.get(cfg.attribute);
@@ -205,7 +205,7 @@ export class RbLinktableComponent extends RbDataObserverComponent {
     if(this.localSort != null) {
       return this.localSort.column == column ? this.localSort.dir : null;
     }
-    let sort = this.dataset?.resolvedSort?.["0"];
+    let sort = this.targetDataset?.resolvedSort?.["0"];
     return sort != null && this.isDatabaseSort(column) && sort.attribute == column.orderAttribute ? sort.dir : null;
   }
 
@@ -261,13 +261,13 @@ export class RbLinktableComponent extends RbDataObserverComponent {
   }
 
   clickLink(link: LinkConfig, object: RbObject) {
-    let event = link.getNavigationEvent(object, this.dataset);
+    let event = link.getNavigationEvent(object, this.targetDataset);
     this.navigateService.navigateTo(event);
   }
 
   clickModal(modal: string, object: RbObject) {
-    if(this.dataset != null) {
-      this.dataset.select(object);
+    if(this.targetDataset != null) {
+      this.targetDataset.select(object);
       this.modalService.open(modal);
     }
   }
@@ -303,8 +303,8 @@ export class RbLinktableComponent extends RbDataObserverComponent {
 
   onScroll(event: any) {
     this.scrollLeft = event.target.scrollLeft;
-    if(this.dataset != null && event.currentTarget.scrollTop > Math.floor(event.currentTarget.scrollHeight - event.currentTarget.clientHeight - 30) && this.reachedBottom == false) {
-      this.dataset.fetchNextPage();
+    if(this.targetDataset != null && event.currentTarget.scrollTop > Math.floor(event.currentTarget.scrollHeight - event.currentTarget.clientHeight - 30) && this.reachedBottom == false) {
+      this.targetDataset.fetchNextPage();
       this.reachedBottom = true;
       setTimeout(() => {this.reachedBottom = false}, 1000);
     }

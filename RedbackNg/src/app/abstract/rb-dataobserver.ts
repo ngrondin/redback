@@ -31,8 +31,8 @@ export abstract class RbDataObserverComponent extends RbComponent {
         this.globalSubscription = window.redback.getObservable().subscribe(event => {
           if (event.event == 'globalvariable') this.internalDatasetEvent(event);
         });
-        if(this.dataset != null) {
-            this.datasetSubscription = this.dataset.getObservable().subscribe(event => this.internalDatasetEvent(event));
+        if(this.targetDataset != null) {
+            this.datasetSubscription = this.targetDataset.getObservable().subscribe(event => this.internalDatasetEvent(event));
         }
         if(this.datasetgroup != null) {
             this.datasetGroupSubscription = this.datasetgroup.getObservable().subscribe(event => this.internalDatasetEvent(event));

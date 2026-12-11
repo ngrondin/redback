@@ -144,10 +144,10 @@ export class RbLogComponent extends RbDataObserverComponent {
 
   post() {
     if(this.value != null && this.value.length > 0) {
-      let data = Object.assign({}, this.dataset.resolvedFilter);
+      let data = Object.assign({}, this.targetDataset.resolvedFilter);
       data[this.entryattribute] = this.value;
-      this.dataService.create(this.dataset.objectname, null, data).subscribe((newObject) => {
-        this.dataset.addObjectAndSelect(newObject);
+      this.dataService.create(this.targetDataset.objectname, null, data).subscribe((newObject) => {
+        this.targetDataset.addObjectAndSelect(newObject);
         this.value = ""
       });
     }
@@ -155,7 +155,7 @@ export class RbLogComponent extends RbDataObserverComponent {
 
   clickCard(object: RbObject) {
     if(this.click != null) {
-      this.click({object: object, dataset: this.dataset});
+      this.click({object: object, dataset: this.targetDataset});
     }
     if(this.linkobjectattribute != null && this.linkuidattribute != null) {
       let navEvent: NavigateEvent = {
@@ -193,7 +193,7 @@ export class RbLogComponent extends RbDataObserverComponent {
   }
   
   deleteItem(object: RbObject) {
-    this.dataset.delete(object);
+    this.targetDataset.delete(object);
   }
 
   public evalEditable() {
@@ -202,8 +202,8 @@ export class RbLogComponent extends RbDataObserverComponent {
     } else if(this.editable == false || this.editable == 'false') {
       this.isEditable = false;
     } else if(typeof this.editable == 'string') {
-        let object = this.dataset != null ? this.dataset.selectedObject : null;
-        let relatedObject = this.dataset != null ? this.dataset.relatedObject : null;
+        let object = this.targetDataset != null ? this.targetDataset.selectedObject : null;
+        let relatedObject = this.targetDataset != null ? this.targetDataset.relatedObject : null;
         if(!(this.editable.indexOf("relatedObject.") > -1 && relatedObject == null) && !(this.editable.indexOf("object.") > -1 && object == null)) {
             this.isEditable = eval(this.editable);            
         } else {
@@ -214,7 +214,7 @@ export class RbLogComponent extends RbDataObserverComponent {
 
   onScroll(event) {
     if(event.currentTarget.scrollTop > Math.floor(event.currentTarget.scrollHeight - event.currentTarget.clientHeight - 10) && this.reachedBottom == false) {
-      this.dataset.fetchNextPage();
+      this.targetDataset.fetchNextPage();
       this.reachedBottom = true;
       setTimeout(() => {this.reachedBottom = false}, 1000);
     }

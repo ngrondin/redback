@@ -12,14 +12,20 @@ import { PopupService } from 'app/services/popup.service';
 export class RbChoiceInputComponent extends RbPopupInputComponent {
   @Input('choicelist') _choicelist: any;
   @Input('choicelistvariable') choicelistvar: any;
-  
+  @Input('selectscript') selectscript?: string;
+
   public editedValue: string; 
   defaultIcon: string = 'description';
+  selected?: Function;
 
   constructor(
     public popupService: PopupService
   ) {
     super(popupService);
+  }
+
+  inputInit() {
+    this.selected = this.selectscript != null ? Function("event", this.selectscript) : undefined;
   }
 
   public get choicelist(): any {
@@ -71,5 +77,8 @@ export class RbChoiceInputComponent extends RbPopupInputComponent {
   public finishEditingWithSelection(value: any) {
     super.finishEditingWithSelection(value);
     this.commit(value);
+    if(this.selected != null) {
+      this.selected({value: value});
+    }
   }
 }
