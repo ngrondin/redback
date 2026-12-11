@@ -367,7 +367,7 @@ export class RbDatasetComponent extends RbSetComponent /*implements RbSearchTarg
       if(object.objectname == this.objectname) this.receivedWhileLoading.push(object);
     } else if(object.objectname == this.objectname && object.deleted == false && this.resolvedFilter != null && this._list.includes(object) == false && (this.userSearch == null || this.userSearch == '') && (this.fetchAll == true || this._list.length < this.pageSize || this.allwaysReceiveUpdates)) {
       if(this.filterService.applies(this.resolvedFilter, object)) {
-        this.add(object);
+        this.add(object, true);
         if(this._list.length == 1 && this.autoSelect == 'whensingle') {
           this._selectedObjects = [this._list[0]];
         }
@@ -491,12 +491,19 @@ export class RbDatasetComponent extends RbSetComponent /*implements RbSearchTarg
     this.select(obj);
   }
 
-  public add(obj: RbObject) {
+  /**
+   * Puts an object in the list.
+   * - inSortOrder: place it by the dataset's sort (an object the server pushed), else at the top or end (one the user just made)
+   */
+  public add(obj: RbObject, inSortOrder: boolean = false) {
     let index = this._list.indexOf(obj);
     if(index > -1) {
       this._list.splice(index, 1);
     }
-    if(this.addtoend == true) {
+    if(inSortOrder && this.resolvedSort != null) {
+      let next = this._list.findIndex(o => this.sortCompare(obj, o) < 0);
+      this._list.splice(next > -1 ? next : this._list.length, 0, obj);
+    } else if(this.addtoend == true) {
       this._list.push(obj);
     } else {
       this._list.unshift(obj);
@@ -506,6 +513,15 @@ export class RbDatasetComponent extends RbSetComponent /*implements RbSearchTarg
     }
     obj.addSet(this);
     this.publishEvent("load", obj);
+  }
+
+  private sortCompare(a: RbObject, b: RbObject): number {
+    for(let key of Object.keys(this.resolvedSort).sort()) {
+      let sort = this.resolvedSort[key];
+      let ret = ValueComparator.sort(a.get(sort.attribute), b.get(sort.attribute)) * (sort.dir ?? 1);
+      if(ret != 0) return ret;
+    }
+    return 0;
   }
 
   /**
