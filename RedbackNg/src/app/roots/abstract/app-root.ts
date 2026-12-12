@@ -6,6 +6,7 @@ import { AppInjector } from "app/injector";
 import { RbAboutComponent } from "app/rb-about/rb-about.component";
 
 import { RbUsermenuComponent } from "app/rb-usermenu/rb-usermenu.component";
+import { RbDebugComponent } from "app/rb-debug/rb-debug.component";
 import { ApiService } from "app/services/api.service";
 import { ClientWSService } from "app/services/clientws.service";
 import { ConfigService } from "app/services/config.service";
@@ -19,6 +20,7 @@ import { SecurityService } from "app/services/security.service";
 import { UserprefService } from "app/services/userpref.service";
 import { CookieService } from "ngx-cookie-service";
 import { Observable, Subscription } from "rxjs";
+import { RbModalComponent } from "app/rb-modal/rb-modal.component";
 
 @Component({template: ''})
 export abstract class AppRootComponent implements OnInit {
@@ -31,6 +33,8 @@ export abstract class AppRootComponent implements OnInit {
     @Input() events? : Observable<string>;
 
     @ViewChild('usermenubutton', { read: ViewContainerRef }) userMenuContainerRef?: ViewContainerRef;
+    @ViewChild('debugmodal') debugModal?: RbModalComponent;
+
 
     drawerShowing: string|null = null;
     drawerOpen: boolean = false;
@@ -129,6 +133,8 @@ export abstract class AppRootComponent implements OnInit {
             this.logService.export();
           } else if(value == 'about') {
             this.openAbout();
+          } else if(value == 'debug') {
+            this.openDebug();
           } else {
             this.navigateService.navigateTo({view: value});
           }
@@ -181,6 +187,15 @@ export abstract class AppRootComponent implements OnInit {
         autoFocus: false,
         restoreFocus: false
       });
+    }
+
+    openDebug() {
+      this.debugModal.open();
+      /*this.dialog.open(RbDebugComponent, {
+        data: {},
+        autoFocus: false,
+        restoreFocus: false
+        });*/
     }
 
     @HostListener('mouseup', ['$event']) onMouseUp($event: any) {

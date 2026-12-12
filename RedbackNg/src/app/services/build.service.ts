@@ -70,6 +70,9 @@ export class BuildService {
         }
       };
       if(loadedView != null) {
+        if(newInstance instanceof RbSetComponent) {
+          loadedView.allSets.push(newInstance);
+        }
         if(newInstance instanceof RbSetComponent && newInstance['master'] == null) {
           loadedView.topSets.push(newInstance);
         }

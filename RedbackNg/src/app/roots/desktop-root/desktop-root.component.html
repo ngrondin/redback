@@ -96,3 +96,9 @@
     (close)="toggleWSConsole()">
 </rb-text-console>
 <rb-drag-box></rb-drag-box>
+<rb-modal
+  #debugmodal
+  [title]="'Debug'"
+  [icon]="'bug_report'">
+  <rb-debug></rb-debug>
+</rb-modal>

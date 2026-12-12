@@ -169,6 +169,7 @@ export const componentRegistry: {[key:string]: any} = {
 export class LoadedView extends RbActivatorComponent {
     rootComponentRefs: ComponentRef<Component>[] = [];
     topSets: RbSetComponent[] = [];
+    allSets: RbSetComponent[] = [];
     setsWithIds: RbSetComponent[] = [];
     tabSections: RbTabSectionComponent[] = [];
     compsWithIds: RbComponent[] = [];

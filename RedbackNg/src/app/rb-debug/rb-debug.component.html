@@ -1,0 +1,195 @@
+<div
+    class="rb-debug-column rb-debug-viewcolumn">
+    <div
+        class="rb-debug-column-header">
+        Views
+    </div>
+    <div
+        class="rb-debug-list hscroll">
+        <div
+            class="rb-debug-item"
+            *ngFor="let view of views"
+            [class.rb-debug-item-selected]="view == selectedView"
+            (click)="selectView(view)">
+            <div
+                class="rb-debug-item-main">
+                {{view.title || view.name}}
+            </div>
+            <div
+                class="rb-debug-item-sub">
+                {{view.name}}
+                <span
+                    *ngIf="view.name == currentViewName">(current)</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div
+    class="rb-debug-column rb-debug-datasetcolumn">
+    <div
+        class="rb-debug-column-header">
+        Datasets
+    </div>
+    <div
+        class="rb-debug-list hscroll">
+        <div
+            class="rb-debug-item"
+            *ngFor="let dataset of datasets"
+            [class.rb-debug-item-selected]="dataset == selectedDataset"
+            (click)="selectDataset(dataset)">
+            <div
+                class="rb-debug-item-main">
+                {{datasetLabel(dataset)}}
+            </div>
+            <div
+                class="rb-debug-item-sub">
+                {{dataset.objectname}}
+                <span
+                    *ngIf="dataset.isLoading">loading...</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div
+    class="rb-debug-column rb-debug-detailcolumn">
+    <div
+        class="rb-debug-column-header">
+        Dataset details
+    </div>
+    <div
+        class="rb-debug-list hscroll"
+        *ngIf="selectedDataset != null">
+        <div
+            class="rb-debug-datasetinfo">
+            {{datasetLabel(selectedDataset)}} ({{selectedDataset.objectname}})
+            &mdash; {{objects.length}} object(s){{selectedDataset.totalCount > -1 ? ' of ' + selectedDataset.totalCount : ''}}
+        </div>
+        <div
+            class="rb-debug-section">
+            <div
+                class="rb-debug-section-title">
+                basefilter
+            </div>
+            <pre
+                class="rb-debug-json">{{json(selectedDataset.baseFilter)}}</pre>
+        </div>
+        <div
+            class="rb-debug-section">
+            <div
+                class="rb-debug-section-title">
+                masterfilter
+            </div>
+            <pre
+                class="rb-debug-json">{{json(selectedDataset.master?.relationship)}}</pre>
+        </div>
+        <div
+            class="rb-debug-section">
+            <div
+                class="rb-debug-section-title">
+                userfilter
+            </div>
+            <pre
+                class="rb-debug-json">{{json(selectedDataset.userFilter)}}</pre>
+        </div>
+        <div
+            class="rb-debug-section">
+            <div
+                class="rb-debug-section-title">
+                basesort
+            </div>
+            <pre
+                class="rb-debug-json">{{json(selectedDataset.baseSort)}}</pre>
+        </div>
+        <div
+            class="rb-debug-section">
+            <div
+                class="rb-debug-section-title">
+                usersort
+            </div>
+            <pre
+                class="rb-debug-json">{{json(selectedDataset.userSort)}}</pre>
+        </div>
+        <div
+            class="rb-debug-section">
+            <div
+                class="rb-debug-section-title">
+                resolvedfilter
+            </div>
+            <pre
+                class="rb-debug-json">{{json(selectedDataset.resolvedFilter)}}</pre>
+        </div>
+    </div>
+    <div
+        class="rb-debug-empty"
+        *ngIf="selectedDataset == null">
+        Select a dataset
+    </div>
+</div>
+<div
+    class="rb-debug-column rb-debug-objectcolumn">
+    <div
+        class="rb-debug-column-header">
+        Objects
+    </div>
+    <div
+        class="rb-debug-objectsplit">
+        <div
+            class="rb-debug-list hscroll rb-debug-objectlist">
+            <div
+                class="rb-debug-item"
+                *ngFor="let object of objects; let i = index"
+                [class.rb-debug-item-selected]="object == selectedObject"
+                (click)="selectObject(object)">
+                <div
+                    class="rb-debug-item-main">
+                    {{i}}
+                </div>
+            </div>
+        </div>
+        <div
+            class="rb-debug-objectdetailzone">
+            <div
+                class="rb-debug-list hscroll rb-debug-objectdetail"
+                *ngIf="selectedObject != null">
+                <div
+                    class="rb-debug-datasetinfo">
+                    {{selectedObject.objectname}} ({{selectedObject.uid}})
+                    <span
+                        *ngIf="selectedObject.deleted">deleted</span>
+                </div>
+                <div
+                    class="rb-debug-section">
+                    <div
+                        class="rb-debug-section-title">
+                        data
+                    </div>
+                    <pre
+                        class="rb-debug-json">{{json(selectedObject.data)}}</pre>
+                </div>
+                <div
+                    class="rb-debug-section"
+                    *ngFor="let entry of relatedEntries">
+                    <div
+                        class="rb-debug-section-title">
+                        related.{{entry.attribute}}
+                    </div>
+                    <div
+                        class="rb-debug-relatedobject"
+                        *ngFor="let related of entry.objects">
+                        <div
+                            class="rb-debug-relatedobject-title">
+                            {{related.objectname}} ({{related.uid}})
+                        </div>
+                        <pre
+                            class="rb-debug-json">{{json(related.data)}}</pre>
+                    </div>
+                </div>
+            </div>
+            <div
+                class="rb-debug-empty"
+                *ngIf="selectedObject == null">
+                Select an object
+            </div>
+        </div>
+    </div>
+</div>

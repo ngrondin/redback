@@ -23,6 +23,14 @@
     </div>
 </rb-clickable>
 <rb-clickable
+    *ngIf="isadmin"
+    (click)="click('debug')">
+    <div
+        class="rb-usermenu-item">
+        Debug
+    </div>
+</rb-clickable>
+<rb-clickable
     *ngFor="let view of views"
     (click)="click(view.view)">
     <div

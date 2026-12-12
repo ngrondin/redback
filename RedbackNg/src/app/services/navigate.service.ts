@@ -181,6 +181,10 @@ export class NavigateService {
     return target.component.currentLoadedView?.name ?? "";
   }
 
+  getLoadedViews(): LoadedView[] {
+    return Object.values(this.viewCache);
+  }
+
   getCurrentTopDataSets(targetname?: string) : RbDatasetComponent[] {
     return this.getTarget(targetname).component.currentLoadedView?.getTopActiveDatasets() ?? [];
   }

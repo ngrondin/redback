@@ -31,6 +31,11 @@ export class RbUsermenuComponent extends RbPopupComponent {
     return this.logService.level == 'DEBUG';
   }
 
+  public get isadmin() : boolean {
+    let roles = window.redback.userroles;
+    return roles != null && Array.isArray(roles) && roles.indexOf('admin') > -1;
+  }
+
   public get views() : any[] {
     return this.configService.personalViews;
   }

@@ -1,0 +1,241 @@
+:host {
+    /*display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: fixed;
+    top: 0px;
+    left: 0px;
+    width: 100%;
+    height: 100%;
+    z-index: 1000;
+    background-color: #0004;*/
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    overflow: hidden;
+    width: 70vw;
+    height: 70vh;
+}
+
+/*.rb-debug-frame {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    background-color: white;
+    border-radius: 4px;
+    box-shadow: 0 7px 8px -4px rgba(0, 0, 0, 0.2), 0 13px 19px 2px rgba(0, 0, 0, 0.14), 0 5px 24px 4px rgba(0, 0, 0, 0.12);
+    width: 92%;
+    height: 90%;
+    overflow: hidden;
+    }
+
+.rb-debug-header {
+    display: flex;
+    flex-direction: row;
+    flex: 0 0 auto;
+    background-color: var(--primary-color);
+    color: #ddd;
+    align-items: center;
+    padding-right: var(--v5px);
+}
+
+.rb-debug-topicon {
+    margin-left: var(--v5px);
+}
+
+.rb-debug-title {
+    display: flex;
+    flex: 1 1 auto;
+    margin-left: var(--v5px);
+}
+
+.rb-debug-header-spacer {
+    display: flex;
+    flex: 0 0 auto;
+}
+
+.rb-debug-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    overflow: hidden;
+}*/
+
+.rb-debug-column {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    border-right: 1px solid #e0e0e0;
+    overflow: hidden;
+}
+
+.rb-debug-viewcolumn {
+    flex: 0 0 min(13vw, 245px);
+}
+
+.rb-debug-datasetcolumn {
+    flex: 0 0 min(13vw, 245px);
+}
+
+.rb-debug-detailcolumn {
+    flex: 0 0 min(20vw, 376px);
+}
+
+.rb-debug-objectcolumn {
+    flex: 1 1 0;
+    border-right: 0px;
+}
+
+.rb-debug-column-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    height: var(--v28px);
+    padding: 0px var(--v10px);
+    background-color: #f2f2f2;
+    color: var(--light-writing-color);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rb-debug-list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow: hidden scroll;
+    padding: var(--v5px) 0px;
+}
+
+.rb-debug-item {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    padding: var(--v4px) var(--v10px);
+    cursor: pointer;
+    border-left: 3px solid transparent;
+}
+
+.rb-debug-item:hover {
+    background-color: #eef1f8;
+}
+
+.rb-debug-item-selected {
+    background-color: #e3ecf7;
+    border-left: 3px solid var(--primary-color);
+}
+
+.rb-debug-item-main {
+    display: flex;
+    flex: 1 1 auto;
+    color: var(--dark-writing-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rb-debug-item-selected > .rb-debug-item-main {
+    color: var(--primary-dark-color);
+    font-weight: 500;
+}
+
+.rb-debug-item-sub {
+    display: flex;
+    flex: 1 1 auto;
+    color: var(--light-writing-color);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rb-debug-datasetinfo {
+    display: flex;
+    flex: 0 0 auto;
+    padding: var(--v5px) var(--v10px);
+    color: var(--dark-writing-color);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rb-debug-section {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    padding: var(--v4px) var(--v10px);
+}
+
+.rb-debug-section-title {
+    display: flex;
+    flex: 0 0 auto;
+    color: var(--primary-dark-color);
+    font-weight: 500;
+    padding-bottom: var(--v2px);
+}
+
+.rb-debug-json {
+    display: block;
+    flex: 0 0 auto;
+    margin: 0px;
+    padding: var(--v5px);
+    background-color: #f7f7f7;
+    border: 1px solid #e8e8e8;
+    border-radius: 3px;
+    color: var(--dark-writing-color);
+    font-family: monospace;
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: text;
+    -ms-user-select: text;
+    -webkit-user-select: text;
+}
+
+.rb-debug-relatedobject {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--v4px);
+}
+
+.rb-debug-relatedobject-title {
+    display: flex;
+    flex: 0 0 auto;
+    color: var(--dark-writing-color);
+    font-size: 0.9rem;
+    padding-bottom: var(--v2px);
+}
+
+.rb-debug-objectsplit {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    overflow: hidden;
+}
+
+.rb-debug-objectlist {
+    flex: 0 0 min(5vw, 94px);
+    border-right: 1px solid #e0e0e0;
+}
+
+.rb-debug-objectdetailzone {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.rb-debug-objectdetail {
+    flex: 1 1 auto;
+}
+
+.rb-debug-empty {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    color: var(--light-writing-color);
+}

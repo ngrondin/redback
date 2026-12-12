@@ -172,6 +172,7 @@ import { RbSwitchComponent } from './rb-switch/rb-switch.component';
 import { RbRepeaterComponent } from './rb-repeater/rb-repeater.component';
 import { RbPivotTableComponent } from './graphs/rb-pivot-table/rb-pivot-table.component';
 import { RbAboutComponent } from './rb-about/rb-about.component';
+import { RbDebugComponent } from './rb-debug/rb-debug.component';
 import { RbInlineInputComponent } from './inputs/rb-inline-input/rb-inline-input.component';
 import { RbTextConsoleComponent } from './rb-text-console/rb-text-console.component';
 import { RbRowViewContainerDirective } from './utils/rowviewcontainer/rb-rowviewcontainer.directive';
@@ -356,6 +357,7 @@ window.redback = window.redback || {};
         RbRepeaterComponent,
         RbPivotTableComponent,
         RbAboutComponent,
+        RbDebugComponent,
         RbInlineInputComponent,
         RbTextConsoleComponent,
         RbRowViewContainerDirective,
