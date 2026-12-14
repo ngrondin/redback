@@ -13,11 +13,16 @@
     /*align-items: stretch;*/
 }
 
+.rb-categorylist-sep {
+  border-bottom: var(--v1px) solid #e4e4e4;
+  margin: 0px var(--v5px);
+}
+
 .rb-categorylist-box {
-    background-color: #ffffff;
+    /*background-color: #ffffff;
     border: 1px solid #e0e0e0;
     border-radius: var(--v8px);
-    margin: var(--v8px) var(--v5px);
+    margin: var(--v8px) var(--v5px);*/
     overflow: hidden;
     /*color: var(--primary-dark2-color);*/
     color: #555;
@@ -34,8 +39,8 @@
   line-height: var(--v36px);
   font-size: 0.95rem;
   font-weight: 450;
-  margin: 0 var(--v5px);
-
+  /*margin: 0 var(--v5px);*/
+  margin: var(--v8px) var(--v10px);
 }
 
 .rb-categorylist-box-selected {

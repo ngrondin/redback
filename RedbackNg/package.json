@@ -1,6 +1,6 @@
 {
   "name": "redback-ng",
-  "version": "1.18.19",
+  "version": "1.18.20",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
