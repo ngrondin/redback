@@ -307,4 +307,20 @@ export class LoadedView extends RbActivatorComponent {
     getComp(id: string): RbComponent {
       return this.compsWithIds.find(s => s.id == id);
     }
+
+    callFunction(id, ...params) : any {
+      let scriptkey = null;
+      let functionName = null;
+      if(id.indexOf(".") > -1) {
+        let split = id.split(".");
+        scriptkey = split[0];
+        functionName = split[1];
+      } else {
+        scriptkey = Object.keys(this.script)[0];
+        functionName = id;
+      }
+      if(scriptkey != null && functionName != null && this.script[scriptkey][functionName] != null) {
+        return this.script[scriptkey][functionName](...params);
+      }
+    }
   }

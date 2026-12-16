@@ -1,9 +1,8 @@
-import { AfterViewInit, ElementRef } from "@angular/core";
 import { Component } from "@angular/core";
 import { Input, OnInit } from "@angular/core";
 import { Subscription } from "rxjs";
 import { RbActivatorComponent } from "./rb-activator";
-import { AppInjector } from "app/injector";
+import { componentRegistry, LoadedView } from 'app/loader';
 
 @Component({template: ''})
 export abstract class RbComponent implements OnInit {
@@ -11,6 +10,7 @@ export abstract class RbComponent implements OnInit {
     @Input('activator') activator: RbActivatorComponent | null = null;
     @Input('initialcontrols') initialControls: any = null;
 
+    public loadedView: LoadedView;
     public pendingControls: any;
     public initiated: boolean = false;
     public active: boolean = false;

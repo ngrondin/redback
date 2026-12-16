@@ -86,6 +86,7 @@ export class RbList4Component extends RbDataObserverComponent {
   @Input('showrefresh') showrefresh: boolean = true;
   @Input('emptytext') emptytext: string = "No records";
   @Input('selectedbordercolor') selectedBorderColor: string | null = null;
+  @Input('sortfunction') sortFunction: string | null = null;
   @ViewChild('mainscroll') mainscroll?: RbScrollComponent;
 
   enhancedList: any[] = []
@@ -159,7 +160,13 @@ export class RbList4Component extends RbDataObserverComponent {
 
   public calcList() {
     this.enhancedList = [];
-    for(let obj of this.list) {
+    let sourcelist = this.list;
+    if(this.sortFunction != null) {
+      let sortIndexes = this.list.map(o => ({obj: o, order: this.loadedView.callFunction(this.sortFunction, o)}));
+      sortIndexes.sort((a, b) => a.order - b.order);
+      sourcelist = sortIndexes.map(i => i.obj);
+    }
+    for(let obj of sourcelist) {
       let data: any = {
         object: obj,
         main: this.main.getValue(obj),

@@ -11,7 +11,6 @@ import { RbTabSectionComponent } from "app/rb-tab-section/rb-tab-section.compone
 import { RbTabComponent } from "app/rb-tab/rb-tab.component";
 import { ModalService } from './modal.service';
 import { LogService } from './log.service';
-import { VirtualSelector } from 'app/helpers';
 import { RbVcollapseComponent } from 'app/rb-vcollapse/rb-vcollapse.component';
 import { RbHcollapseComponent } from 'app/rb-hcollapse/rb-hcollapse.component';
 import { RbComponent } from 'app/abstract/rb-component';
@@ -70,6 +69,9 @@ export class BuildService {
         }
       };
       if(loadedView != null) {
+        if(newInstance instanceof RbComponent) {
+          newInstance.loadedView = loadedView;
+        }
         if(newInstance instanceof RbSetComponent) {
           loadedView.allSets.push(newInstance);
         }
