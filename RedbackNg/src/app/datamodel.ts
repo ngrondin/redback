@@ -634,7 +634,7 @@ export class NavigateBackData {
     breadcrumbLabel?: string;
     mode?: string;
     dataTargets: NavigateEventDataTarget[];
-    //compTargets: CompTarget[];
+    compTargets: NavigateEventCompTarget[];
   
     constructor(/*dom: string, */v: string, t?:string, m?: string) {
       //this.domain = dom;
@@ -643,7 +643,7 @@ export class NavigateBackData {
       this.modal = m;
       this.title = null;
       this.dataTargets = [];
-      //this.compTargets = [];
+      this.compTargets = [];
     }
 
     /*addDataTarget(dt: NavigateEventDataTarget) {

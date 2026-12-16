@@ -246,6 +246,10 @@ export class LoadedView extends RbActivatorComponent {
       }
     }
 
+    extractNavigateEventCompTargets() : NavigateEventCompTarget[] {
+      return this.compsWithIds.map(comp => ({compid: comp.id ?? undefined, data: comp.getControlState()})).filter(t => t.data != null);
+    }
+
     openTab(tabid: String) {
       for(let tabsection of this.tabSections) {
         for(let tab of tabsection.tabs) {
