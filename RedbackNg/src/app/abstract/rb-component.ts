@@ -71,4 +71,8 @@ export abstract class RbComponent implements OnInit {
     componentControl(data: any) {
 
     }
+
+    getControlState(): any { // What to pass to componentControl to bring the component back as it is now
+      return null;
+    }
 }

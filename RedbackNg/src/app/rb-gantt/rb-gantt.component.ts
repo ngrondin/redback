@@ -153,6 +153,11 @@ export class RbGanttComponent extends RbDataCalcComponent<GanttSeriesConfig> {
     if(data.hideemptybackgrounds != null) this.hideEmptyBackgrounds = data.hideemptybackgrounds;
   }
 
+  getControlState(): any {
+    if(!this.initiated) return null;
+    return {start: this.timeConfig.startDate, span: this.timeConfig.spanMS, zoom: this.timeConfig.zoomMS, scrollstart: new Date(this.timeConfig.getTimeOfLeftPX(this.scrollLeft ?? 0))};
+  }
+
   onActivationEvent(event: any) {
     if(this.active) {
       this.scrollTop = 0;

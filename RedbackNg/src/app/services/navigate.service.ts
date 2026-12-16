@@ -81,6 +81,7 @@ export class NavigateService {
             let backData = new NavigateBackData(target.component.currentLoadedView.name, target.component.currentLoadedView.getCurrentlyOpenTab(), /*this.modalService.currentlyOpenModal*/ undefined); //For the moment, when going back, don't reopen the model that was open. May need to add an event parameter for this.
             backData.breadcrumbLabel = target.component.currentLoadedView.title;
             backData.dataTargets = target.component.currentLoadedView.extractNavigateEventDataTargets();
+            backData.compTargets = target.component.currentLoadedView.extractNavigateEventCompTargets();
             target.stack.push(backData)
           }
         } else {
@@ -102,7 +103,7 @@ export class NavigateService {
     if(target != null) {
       let backData = target.stack[index];
       target.stack.splice(index);
-      await this.executeViewChange(target.component, backData.view, backData.dataTargets, undefined, backData.tab, backData.modal);
+      await this.executeViewChange(target.component, backData.view, backData.dataTargets, backData.compTargets, backData.tab, backData.modal);
     }
   }
 
