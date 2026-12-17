@@ -188,6 +188,8 @@ public class ClientHandler extends ClientStreamHandler {
 								clientManager.getFileClient().linkFileTo(session, result.getString("fileuid"), object, uid);
 							sendUploadResult(uploaduid, result);
 							sep.close();
+						} else if(ctl.equals("wait")) {
+							sendUploadWait(uploaduid, payload.metadata.get("progress"));
 						} else {
 							throw new RedbackException("Error in client upload, unexpected response");
 						}

@@ -60,7 +60,7 @@
     <div
         class="rb-files-uploading"
         *ngIf="uploadProgress != -1">
-        <span>Uploading...</span>
+        <span>{{saving ? 'Saving...' : 'Uploading...'}}</span>
         <mat-progress-bar [mode]="'determinate'" [value]="uploadProgress"></mat-progress-bar>
     </div>           
 </div>

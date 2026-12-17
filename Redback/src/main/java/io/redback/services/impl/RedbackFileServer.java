@@ -15,6 +15,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 import io.firebus.Firebus;
 import io.firebus.Payload;
@@ -241,6 +243,12 @@ public class RedbackFileServer extends FileServer
 	
 	public RedbackFileMetaData putFile(Session session, String fileName, String mime, String username, File file) throws RedbackException
 	{
+		return putFile(session, fileName, mime, username, file, null);
+	}
+
+	/** sending: given the sender once the file starts going to the file store, to follow its progress */
+	public RedbackFileMetaData putFile(Session session, String fileName, String mime, String username, File file, Consumer<StreamSender> sending) throws RedbackException
+	{
 		try {
 			RedbackFileMetaData filemd = getMetadata(session, file);
 		    if(filemd.fileuid == null)  {
@@ -265,6 +273,7 @@ public class RedbackFileServer extends FileServer
 					req.put("size", filemd.size);
 					StreamEndpoint sep = firebus.requestStream(defaultFileStream, new Payload(req), 15000);
 					StreamSender sender = new StreamSender(fis, sep);
+					if(sending != null) sending.accept(sender);
 					sender.sync();
 				} else if(defaultFileService != null) {
 					byte[] bytes = Files.readAllBytes(file.toPath());
@@ -461,11 +470,12 @@ public class RedbackFileServer extends FileServer
 			String tempFilename = UUID.randomUUID().toString();
 			final File file = new File(tempFilename);
 			FileOutputStream fos = new FileOutputStream(file);
+			final AtomicReference<StreamSender> storing = new AtomicReference<StreamSender>();
 			new StreamReceiver(fos, streamEndpoint, new StreamReceiver.CompletionListener() {
 				public byte[] completed() throws Exception {
 					fos.close();
 					if(!validateFile(filename, file)) throw new RedbackInvalidRequestException("Invalid file type");
-					RedbackFileMetaData filemd = putFile(session, filename, mime != null && !mime.isEmpty() ? mime : getMimeType(filename, file), session.getUserProfile().getUsername(), file);
+					RedbackFileMetaData filemd = putFile(session, filename, mime != null && !mime.isEmpty() ? mime : getMimeType(filename, file), session.getUserProfile().getUsername(), file, storing::set);
 					file.delete();
 					if(objectname != null && objectuid != null)
 						linkFileTo(session, filemd.fileuid, objectname, objectuid);
@@ -481,6 +491,12 @@ public class RedbackFileServer extends FileServer
 				public void error(Throwable error) {
 					Logger.severe("rb.file.put", "Error putting file", error);
 					file.delete();
+				}
+				
+				public int progress() {
+					StreamSender sender = storing.get();
+					long size = file.length();
+					return sender != null && size > 0 ? (int)Math.min(100, 100 * sender.getBytesSent() / size) : 0;
 				}
 			});
 		} catch(Exception e) {

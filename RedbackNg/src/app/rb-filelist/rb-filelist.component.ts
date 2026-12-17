@@ -48,6 +48,10 @@ export class RbFilelistComponent extends RbComponent {
     return this.fileset != null ? this.fileset.uploadProgress : -1;
   }
 
+  get saving(): boolean {
+    return this.fileset != null ? this.fileset.saving : false;
+  }
+
   get editable(): boolean {
     return this.fileset.editable;
   }

@@ -51,7 +51,11 @@ export class Upload {
           uploaduid: this.uploaduid,
           complete: true
         });
+        this.observer.next({type:"saving", value: 0});
       }
+      return false;
+    } else if(ctl == 'wait') {
+      this.observer.next({type:"saving", value: msg.progress ?? 0});
       return false;
     } else if(ctl == 'error') {
       this.observer.error(msg.error);
