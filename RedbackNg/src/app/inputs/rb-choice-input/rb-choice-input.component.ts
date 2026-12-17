@@ -25,6 +25,7 @@ export class RbChoiceInputComponent extends RbPopupInputComponent {
   }
 
   inputInit() {
+    super.inputInit();
     this.selected = this.selectscript != null ? Function("event", this.selectscript) : undefined;
   }
 
