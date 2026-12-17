@@ -17,6 +17,7 @@ export class RbFilesetComponent extends RbSetComponent {
   public selectedFile: RbFile;
   public filesLoading: boolean;
   public uploadProgress: number = -1;
+  public saving: boolean = false;
   public overrideRbObject: RbObject;
   public editable: boolean = true;
 
@@ -84,8 +85,8 @@ export class RbFilesetComponent extends RbSetComponent {
   public uploadFile(file: File) {
     if(this.relatedObject != null) { 
       this.apiService.uploadFile(file, this.relatedObject.objectname, this.relatedObject.uid).subscribe(
-        (prog) => this.uploadProgress = prog.value,
-        (error) => { },
+        (prog) => { this.uploadProgress = prog.value ?? this.uploadProgress; this.saving = prog.type == 'saving'; },
+        (error) => { this.uploadProgress = -1; this.saving = false; },
         () => this.afterUpload(null)
       );
     }
@@ -93,6 +94,7 @@ export class RbFilesetComponent extends RbSetComponent {
   
   public afterUpload(resp: any) {
     this.uploadProgress = -1;
+    this.saving = false;
     this.refreshData();
   }
   

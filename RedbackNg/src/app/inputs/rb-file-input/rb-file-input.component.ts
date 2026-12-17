@@ -30,6 +30,7 @@ export class RbFileInputComponent extends RbInputComponent  {
   hasFileOver: boolean = false;
   defaultIcon: string = 'description';
   uploadProgress: number = -1;
+  saving: boolean = false;
 
 
   constructor(
@@ -104,12 +105,21 @@ export class RbFileInputComponent extends RbInputComponent  {
       this.errorService.showError("Invalid file type");
       return;
     }
+    this.uploadProgress = 0;
     this.apiService.uploadFile(file).subscribe({
       next: (resp) => {
+        this.uploadProgress = resp.value ?? this.uploadProgress;
+        this.saving = resp.type == "saving";
         if(resp.type == "result") this.fileUploaded(resp.result);
       },
       error: (error) => {
+        this.uploadProgress = -1;
+        this.saving = false;
         this.errorService.showError(error)
+      },
+      complete: () => {
+        this.uploadProgress = -1;
+        this.saving = false;
       }
     } );
   }
