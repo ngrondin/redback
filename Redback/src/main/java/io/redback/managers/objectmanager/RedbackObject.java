@@ -772,8 +772,10 @@ public class RedbackObject extends RedbackElement
 					if(reverseMapAttribute != null) {
 						DataMap map = reverseValue != null && reverseValue instanceof DataMap ? (DataMap)reverseValue : new DataMap();
 						String mapKey = get(reverseMapAttribute).getString();
-						map.remove(mapKey);
-						relObject.put(reverseAttribute, new Value(map), true, true, false);
+						if(revLinkVal.equals(map.getString(mapKey))) { //The entry may already name another object
+							map.remove(mapKey);
+							relObject.put(reverseAttribute, new Value(map), true, true, false);
+						}
 					} else if(reverseMapAttribute == null) {
 						DataList list = reverseValue != null && reverseValue instanceof DataList ? (DataList)reverseValue : new DataList();
 						if(list.contains(revLinkVal)) {
