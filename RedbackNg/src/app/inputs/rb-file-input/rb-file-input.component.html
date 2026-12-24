@@ -11,14 +11,19 @@
         [mime]="mime">
     </rb-fileicon>
     <rb-icon
-        *ngIf="fileUid == null"
+        *ngIf="fileUid == null && uploadProgress == -1"
         [class]="'rb-file-input-icon rb-file-lightgrey'"
         [icon]="'download'">
     </rb-icon> 
     <div
-        *ngIf="fileUid == null"
+        *ngIf="fileUid == null && uploadProgress == -1"
         class="rb-file-tiptext rb-file-lightgrey">
         Drop file here
     </div>
+    <div
+        *ngIf="uploadProgress != -1"
+        class="rb-file-input-progress">
+        <span class="rb-file-tiptext">{{(saving ? 'Saving ' : 'Uploading ') + uploadProgress100Base + '%'}}</span>
+        <mat-progress-bar [mode]="'determinate'" [value]="uploadProgress100Base"></mat-progress-bar>
+    </div>
 </div>
-

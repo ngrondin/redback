@@ -41,7 +41,7 @@ export class Upload {
             data: reader.result
           });
           this.chunkSeq++;
-          const prog = Math.round(100 * start / this.file.size);
+          const prog = start / this.file.size;
           this.observer.next({type:"progress", value: prog});
         }
         reader.readAsDataURL(chunk);
@@ -51,7 +51,11 @@ export class Upload {
           uploaduid: this.uploaduid,
           complete: true
         });
+        this.observer.next({type:"saving", value: 0});
       }
+      return false;
+    } else if(ctl == 'wait') {
+      this.observer.next({type:"saving", value: msg.progress ?? 0});
       return false;
     } else if(ctl == 'error') {
       this.observer.error(msg.error);

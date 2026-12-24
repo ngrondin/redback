@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import io.firebus.Firebus;
 import io.firebus.Payload;
@@ -241,6 +242,12 @@ public class RedbackFileServer extends FileServer
 	
 	public RedbackFileMetaData putFile(Session session, String fileName, String mime, String username, File file) throws RedbackException
 	{
+		return putFile(session, fileName, mime, username, file, null);
+	}
+
+	/** sending: given the sender once the file starts going to the file store, to follow its progress */
+	public RedbackFileMetaData putFile(Session session, String fileName, String mime, String username, File file, StreamSender.ProgressListener progressListener) throws RedbackException
+	{
 		try {
 			RedbackFileMetaData filemd = getMetadata(session, file);
 		    if(filemd.fileuid == null)  {
@@ -265,6 +272,7 @@ public class RedbackFileServer extends FileServer
 					req.put("size", filemd.size);
 					StreamEndpoint sep = firebus.requestStream(defaultFileStream, new Payload(req), 15000);
 					StreamSender sender = new StreamSender(fis, sep);
+					if(progressListener != null) sender.setProgressListener(progressListener, 2000000);
 					sender.sync();
 				} else if(defaultFileService != null) {
 					byte[] bytes = Files.readAllBytes(file.toPath());
@@ -461,21 +469,38 @@ public class RedbackFileServer extends FileServer
 			String tempFilename = UUID.randomUUID().toString();
 			final File file = new File(tempFilename);
 			FileOutputStream fos = new FileOutputStream(file);
-			new StreamReceiver(fos, streamEndpoint, new StreamReceiver.CompletionListener() {
-				public byte[] completed() throws Exception {
+			final AtomicReference<StreamReceiver> receiverRef = new AtomicReference<>();
+			final StreamReceiver streamReceiver = new StreamReceiver(fos, streamEndpoint, new StreamReceiver.AsyncCompletionListener() {
+				public void completed() throws Exception {
 					fos.close();
 					if(!validateFile(filename, file)) throw new RedbackInvalidRequestException("Invalid file type");
-					RedbackFileMetaData filemd = putFile(session, filename, mime != null && !mime.isEmpty() ? mime : getMimeType(filename, file), session.getUserProfile().getUsername(), file);
-					file.delete();
-					if(objectname != null && objectuid != null)
-						linkFileTo(session, filemd.fileuid, objectname, objectuid);
-					DataMap resp = new DataMap();
-					resp.put("fileuid", filemd.fileuid);
-					resp.put("filename", filemd.fileName);
-					resp.put("mime", filemd.mime);
-					resp.put("thumbnail", filemd.thumbnail);
-					byte[] completionBytes = resp.toString().getBytes();
-					return completionBytes;
+					firebus.runAdhoc(new Runnable() {
+						public void run() {
+							try {
+								StreamSender.ProgressListener progressListener = new StreamSender.ProgressListener() {
+									public void progress(long bytesSent) {
+										long size = file.length();
+										float progress = size > 0 ? Math.min(1f, (float)bytesSent / (float)size) : 0f;
+										receiverRef.get().sendWait(progress);
+									}
+								};
+								RedbackFileMetaData filemd = putFile(session, filename, mime != null && !mime.isEmpty() ? mime : getMimeType(filename, file), session.getUserProfile().getUsername(), file, progressListener);
+								file.delete();
+								if(objectname != null && objectuid != null)
+									linkFileTo(session, filemd.fileuid, objectname, objectuid);
+								DataMap resp = new DataMap();
+								resp.put("fileuid", filemd.fileuid);
+								resp.put("filename", filemd.fileName);
+								resp.put("mime", filemd.mime);
+								resp.put("thumbnail", filemd.thumbnail);
+								byte[] completionBytes = resp.toString().getBytes();
+								receiverRef.get().sendComplete(completionBytes);
+							} catch(Exception e) {
+								e.printStackTrace();
+								receiverRef.get().fail(e.getMessage());
+							}
+						}						
+					});
 				}
 	
 				public void error(Throwable error) {
@@ -483,6 +508,7 @@ public class RedbackFileServer extends FileServer
 					file.delete();
 				}
 			});
+			receiverRef.set(streamReceiver);
 		} catch(Exception e) {
 			throw new RedbackException("Error accepting put stream");
 		}

@@ -223,6 +223,15 @@ public abstract class ClientStreamHandler extends StreamHandler {
 		sendClientData(msg);
 	}
 	
+	public void sendUploadWait(String uploaduid, float progress) {
+		DataMap msg = new DataMap();
+		msg.put("type", "uploadctl");
+		msg.put("uploaduid", uploaduid);
+		msg.put("ctl", "wait");
+		msg.put("progress", progress);
+		sendClientData(msg);
+	}
+	
 	public void sendUploadError(String uploaduid, String error) {
 		DataMap msg = new DataMap();
 		msg.put("type", "uploadctl");
