@@ -23,8 +23,7 @@
     <div
         *ngIf="uploadProgress != -1"
         class="rb-file-input-progress">
-        <span class="rb-file-tiptext">{{(saving ? 'Saving ' : 'Uploading ') + uploadProgress + '%'}}</span>
-        <mat-progress-bar [mode]="'determinate'" [value]="uploadProgress"></mat-progress-bar>
+        <span class="rb-file-tiptext">{{(saving ? 'Saving ' : 'Uploading ') + uploadProgress100Base + '%'}}</span>
+        <mat-progress-bar [mode]="'determinate'" [value]="uploadProgress100Base"></mat-progress-bar>
     </div>
 </div>
-

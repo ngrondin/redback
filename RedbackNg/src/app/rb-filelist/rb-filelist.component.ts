@@ -45,7 +45,7 @@ export class RbFilelistComponent extends RbComponent {
   }
 
   get uploadProgress(): number {
-    return this.fileset != null ? this.fileset.uploadProgress : -1;
+    return this.fileset != null ? Math.round(100 * this.fileset.uploadProgress) : -1;
   }
 
   get saving(): boolean {

@@ -189,7 +189,8 @@ public class ClientHandler extends ClientStreamHandler {
 							sendUploadResult(uploaduid, result);
 							sep.close();
 						} else if(ctl.equals("wait")) {
-							sendUploadWait(uploaduid, payload.metadata.get("progress"));
+							float progress = Float.parseFloat(payload.metadata.get("progress"));
+							sendUploadWait(uploaduid, progress);
 						} else {
 							throw new RedbackException("Error in client upload, unexpected response");
 						}

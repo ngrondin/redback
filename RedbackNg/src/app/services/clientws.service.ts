@@ -41,7 +41,7 @@ export class Upload {
             data: reader.result
           });
           this.chunkSeq++;
-          const prog = Math.round(100 * start / this.file.size);
+          const prog = start / this.file.size;
           this.observer.next({type:"progress", value: prog});
         }
         reader.readAsDataURL(chunk);

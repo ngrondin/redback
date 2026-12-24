@@ -63,6 +63,10 @@ export class RbFileInputComponent extends RbInputComponent  {
     return this.getMetaValue("thumbnail");
   }
 
+  get uploadProgress100Base() : number {
+    return this.uploadProgress == -1 ? 0 : Math.round(100*this.uploadProgress);
+  }
+
   getMetaValue(field: string) : string|null {
     let val = null;
     if(this.rbObject != null) {
