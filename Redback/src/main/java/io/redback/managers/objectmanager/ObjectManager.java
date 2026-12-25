@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.Set;
 
 import io.firebus.Firebus;
@@ -470,13 +471,33 @@ public class ObjectManager
 	protected ObjectConfig getConfigIfCanRead(Session session, String objectName, boolean errorIfCantRead) throws RedbackException 
 	{
 		ObjectConfig objectConfig = objectConfigs.get(session, objectName);
-		if(session.getUserProfile().canRead("rb.objects." + objectName) || session.getUserProfile().canRead("rb.accesscat." + objectConfig.getAccessCategory())) {
+		if(canRead(session, objectConfig)) {
 			return objectConfig;
 		} else if(errorIfCantRead) {
 			throw new RedbackUnauthorisedException("User does not have the right to read object " + objectName);
 		} else {
 			return null;
 		}
+	}
+
+	protected boolean canRead(Session session, ObjectConfig objectConfig)
+	{
+		return session.getUserProfile().canRead("rb.objects." + objectConfig.getName()) || session.getUserProfile().canRead("rb.accesscat." + objectConfig.getAccessCategory());
+	}
+	
+	public ObjectConfig getObjectConfig(Session session, String objectName) throws RedbackException
+	{
+		return getConfigIfCanRead(session, objectName);
+	}
+	
+	/** The objects the user can read, by name. A domain's own version of an object comes before the common one. */
+	public List<ObjectConfig> listObjectConfigs(Session session) throws RedbackException
+	{
+		Map<String, ObjectConfig> byName = new TreeMap<String, ObjectConfig>();
+		for(ObjectConfig objectConfig: objectConfigs.list(session, new DataMap()))
+			byName.putIfAbsent(objectConfig.getName(), objectConfig);
+		byName.values().removeIf(objectConfig -> !canRead(session, objectConfig));
+		return new ArrayList<ObjectConfig>(byName.values());
 	}
 
 	public RedbackObject getObject(Session session, String objectName, String id) throws RedbackException

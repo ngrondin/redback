@@ -92,6 +92,14 @@ public class RedbackObjectServer extends ObjectServer
 		return objectManager.listFunctions(session, category);
 	}
 
+	protected List<ObjectConfig> listObjectConfigs(Session session) throws RedbackException {
+		return objectManager.listObjectConfigs(session);
+	}
+
+	protected ObjectConfig getObjectConfig(Session session, String objectName) throws RedbackException {
+		return objectManager.getObjectConfig(session, objectName);
+	}
+
 	protected List<RedbackAggregate> aggregate(Session session, String objectName, DataMap filter, String searchText, DataList tuple, DataList metrics, DataMap sort, DataList base, boolean addRelated, int page, int pageSize) throws RedbackException {
 		return objectManager.aggregateObjects(session, objectName, filter, searchText, tuple, metrics, sort, base, addRelated, page, pageSize);
 	}

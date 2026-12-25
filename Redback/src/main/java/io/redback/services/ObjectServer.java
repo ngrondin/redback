@@ -1,6 +1,7 @@
 package io.redback.services;
 
 import java.util.List;
+import java.util.TreeSet;
 
 import io.firebus.Firebus;
 import io.firebus.Payload;
@@ -11,6 +12,8 @@ import io.firebus.data.DataMap;
 import io.firebus.information.ServiceInformation;
 import io.firebus.information.StreamInformation;
 import io.redback.exceptions.RedbackException;
+import io.redback.managers.objectmanager.AttributeConfig;
+import io.redback.managers.objectmanager.ObjectConfig;
 import io.redback.managers.objectmanager.RedbackAggregate;
 import io.redback.managers.objectmanager.RedbackObject;
 import io.redback.security.Session;
@@ -198,6 +201,17 @@ public abstract class ObjectServer extends AuthenticatedDualProvider
 					respList.add(new DataMap("name", fi.name, "description", fi.description, "show", fi.showExpression, "timeout", fi.timeout, "icon", fi.icon, "confirm", fi.confirm));
 				return new DataMap("list", respList);
 			}
+			else if(action.equals("listobjects"))
+			{
+				DataList respList = new DataList();
+				for(ObjectConfig objectConfig: listObjectConfigs(session))
+					respList.add(new DataMap("name", objectConfig.getName()));
+				return new DataMap("list", respList);
+			}
+			else if(action.equals("describeobject"))
+			{
+				return describe(getObjectConfig(session, requestData.getString("object")));
+			}
 			else if(action.equals("aggregate"))
 			{
 				String objectName = requestData.getString("object");
@@ -251,6 +265,20 @@ public abstract class ObjectServer extends AuthenticatedDualProvider
 		{
 			throw new RedbackException("Requests must have at least an 'action' attribute");
 		}	
+	}
+	
+	protected DataMap describe(ObjectConfig objectConfig) {
+		DataList attributes = new DataList();
+		for(String name: new TreeSet<String>(objectConfig.getAttributeNames())) {
+			AttributeConfig attributeConfig = objectConfig.getAttributeConfig(name);
+			if(!attributeConfig.isInternal()) {
+				DataMap attribute = new DataMap("name", name, "filter", attributeConfig.getDBKey() != null, "search", attributeConfig.canBeSearched());
+				if(attributeConfig.hasRelatedObject())
+					attribute.put("relatedobject", new DataMap("name", attributeConfig.getRelatedObjectConfig().getObjectName(), "linkattribute", attributeConfig.getRelatedObjectConfig().getLinkAttributeName()));
+				attributes.add(attribute);
+			}
+		}
+		return new DataMap("name", objectConfig.getName(), "attributes", attributes);
 	}
 	
 	protected void processStreamRequest(Session session, DataMap requestData, StreamEndpoint streamEndpoint) throws RedbackException {
@@ -329,6 +357,10 @@ public abstract class ObjectServer extends AuthenticatedDualProvider
 	protected abstract void streamPack(Session session, String name, DataStream<RedbackObject> stream) throws RedbackException;
 
 	protected abstract List<FunctionInfo> listFunctions(Session session, String category) throws RedbackException;
+
+	protected abstract List<ObjectConfig> listObjectConfigs(Session session) throws RedbackException;
+
+	protected abstract ObjectConfig getObjectConfig(Session session, String objectName) throws RedbackException;
 	
 	protected abstract List<RedbackAggregate> aggregate(Session session, String objectName, DataMap filter, String searchText, DataList tuple, DataList metrics, DataMap sort, DataList base, boolean addRelated, int page, int pageSize) throws RedbackException;
 
