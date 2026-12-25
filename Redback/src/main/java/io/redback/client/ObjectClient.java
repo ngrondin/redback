@@ -244,6 +244,14 @@ public class ObjectClient extends Client
 		return new MultiResponse(resp);
 	}
 	
+	public DataMap listObjectConfigs(Session session) throws RedbackException {
+		return requestDataMap(session, new DataMap("action", "listobjects"));
+	}
+	
+	public DataMap describeObject(Session session, String objectname) throws RedbackException {
+		return requestDataMap(session, new DataMap("action", "describeobject", "object", objectname));
+	}
+	
 	public List<RedbackAggregateRemote> aggregate(Session session, String objectname, DataMap filter, String search, DataList tuple, DataList metrics, DataMap sort, DataList base, boolean addRelated, int page, int pageSize) throws RedbackException {
 		AggregateRequest req = new AggregateRequest(objectname, filter, search, tuple, metrics, sort, base, addRelated, page, pageSize);
 		DataMap resp = requestDataMap(session, req.getDataMap());
