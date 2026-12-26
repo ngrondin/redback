@@ -3,11 +3,11 @@
     [ngClass]="(hasFileOver ? 'rb-file-input-active' : fileUid == null || shrinkborder == false ? 'rb-file-input-border' : '')"
     (click)="click()">
     <img
-        *ngIf="fileUid != null && hasThumbnail()"
+        *ngIf="fileUid != null && uploadProgress == -1 && hasThumbnail()"
         [ngClass]="'rb-file-input-img' + (shrinkborder == true ? ' rb-file-input-border' : '')"
         [src]="displayvalue">
     <rb-fileicon
-        *ngIf="fileUid != null && !hasThumbnail()"
+        *ngIf="fileUid != null && uploadProgress == -1 && !hasThumbnail()"
         [mime]="mime">
     </rb-fileicon>
     <rb-icon
