@@ -129,7 +129,7 @@ public class QueueManager extends Thread {
 	}
 	
 	protected DataMap lockAndGet(String msgUuid) throws RedbackException {
-		collection.putData(new DataMap("_id", msgUuid, "lock", null, "failed", null), new DataMap("lock", uuid));
+		collection.putData(new DataMap("_id", msgUuid, "lock", null, "failed", null), new DataMap("lock", uuid), "update");
 		DataMap checkResp = collection.getData(new DataMap("_id", msgUuid, "lock", uuid));
 		if(checkResp.getList("result").size() > 0) {
 			return checkResp.getList("result").getObject(0);
